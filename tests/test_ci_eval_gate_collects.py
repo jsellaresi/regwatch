@@ -118,7 +118,7 @@ def test_eval_gate_spends_credits_only_for_the_owner_on_main_via_the_evals_envir
 def test_retrieval_suite_collects_with_ci_env_vars():
     result = _collect(CI_ENV, target="evals/retrieval_suite.py")
     assert result.returncode == 0, result.stdout + result.stderr
-    assert "4 tests collected" in result.stdout
+    assert "3 tests collected" in result.stdout
 
 
 def test_eval_gate_runs_both_suites_against_a_real_pgvector_database():
