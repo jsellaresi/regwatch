@@ -50,3 +50,24 @@ def test_ingest_regulation_invalidates_cache_after_ingestion():
     ingest_start = source.index("def ingest_regulation(")
     ingest_body = source[ingest_start:source.index("\ndef main")]
     assert "invalidate_analysis_cache" in ingest_body
+
+
+def test_invalidate_analysis_cache_commits_and_closes_the_connection(monkeypatch):
+    import cache_invalidation
+
+    events = []
+
+    class Cursor:
+        def __enter__(self): return self
+        def __exit__(self, *exc): events.append("cursor closed")
+        def execute(self, sql): events.append(sql)
+
+    class Conn:
+        def __enter__(self): return self
+        def __exit__(self, *exc): events.append("commit")
+        def cursor(self): return Cursor()
+        def close(self): events.append("close")
+
+    monkeypatch.setattr(cache_invalidation.psycopg2, "connect", lambda _url: Conn())
+    invalidate_analysis_cache(reason="test")
+    assert events == [INVALIDATE_ANALYSIS_CACHE_SQL, "cursor closed", "commit", "close"]

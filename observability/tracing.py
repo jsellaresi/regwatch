@@ -5,11 +5,6 @@ from config import get_langfuse
 logger = logging.getLogger(__name__)
 
 
-def enrich_trace(state: dict, node_name: str, extra: dict = None):
-    # metadata enrichment is handled automatically by the @observe decorator in Langfuse 4.x
-    pass
-
-
 def log_judge_scores(state: dict) -> None:
     """Log judge sub-scores as LangFuse trace metrics (ADR-0010), so score
     regressions are visible per prompt version. Best-effort: a LangFuse

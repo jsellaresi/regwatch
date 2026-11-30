@@ -84,7 +84,7 @@ async def analyze_document(file: UploadFile, policy_id: str = Form(...)):
     logger.info("analyze: policy_id=%s file=%s size=%d bytes", policy_id, file.filename, len(document_bytes))
     doc_hash = document_store.put(document_bytes)
     thread_id = f"{policy_id}:{file.filename}"
-    config = {"configurable": {"thread_id": thread_id}}
+    run_config = {"configurable": {"thread_id": thread_id}}
     result = await graph.ainvoke(
         {
             "doc_hash": doc_hash,
@@ -93,7 +93,7 @@ async def analyze_document(file: UploadFile, policy_id: str = Form(...)):
             "judge_attempt": 0,
             "output_guardrail_attempt": 0,
         },
-        config=config,
+        config=run_config,
     )
     if result.get("final_report"):
         logger.info("analyze complete: policy_id=%s", policy_id)
@@ -102,7 +102,7 @@ async def analyze_document(file: UploadFile, policy_id: str = Form(...)):
     # The graph always passes through a human_review interrupt() on a fresh
     # run, so a first call never has final_report — surface the pending
     # review instead of KeyError-ing on a key that was never going to exist.
-    state = await graph.aget_state(config)
+    state = await graph.aget_state(run_config)
     payload = extract_interrupt_payload(state)
     if payload is not None:
         logger.info("analyze: needs_review policy_id=%s thread_id=%s", policy_id, thread_id)
@@ -118,7 +118,7 @@ async def analyze_stream(file: UploadFile, policy_id: str = Form(...), thread_id
     if not thread_id:
         thread_id = f"{policy_id}:{file.filename}"
     logger.info("analyze/stream: policy_id=%s file=%s thread_id=%s", policy_id, file.filename, thread_id)
-    config = {"configurable": {"thread_id": thread_id}}
+    run_config = {"configurable": {"thread_id": thread_id}}
     init = {
         "doc_hash": doc_hash,
         "document_name": file.filename,
@@ -130,7 +130,7 @@ async def analyze_stream(file: UploadFile, policy_id: str = Form(...), thread_id
 
     async def event_generator():
         try:
-            async for chunk in graph.astream(init, config=config, stream_mode="updates"):
+            async for chunk in graph.astream(init, config=run_config, stream_mode="updates"):
                 for node_name, node_output in chunk.items():
                     if node_name == "__interrupt__":
                         logger.info("stream: human review triggered thread_id=%s", thread_id)
@@ -143,7 +143,7 @@ async def analyze_stream(file: UploadFile, policy_id: str = Form(...), thread_id
                         logger.info("stream: node=%s thread_id=%s", node_name, thread_id)
                         yield {"event": "node", "data": json.dumps({"node": node_name})}
             logger.info("stream: pipeline complete, fetching final state thread_id=%s", thread_id)
-            state = await graph.aget_state(config)
+            state = await graph.aget_state(run_config)
             final = state.values.get("final_report", {})
             if final:
                 logger.info("stream: done event thread_id=%s has_report=True", thread_id)
@@ -163,13 +163,13 @@ async def resume(thread_id: str = Form(...), decision: str = Form(...)):
     if decision not in ("approve", "reject"):
         return {"status": "error", "message": f"Invalid decision '{decision}'. Must be 'approve' or 'reject'."}
     logger.info("resume: thread_id=%s decision=%s", thread_id, decision)
-    config = {"configurable": {"thread_id": thread_id}}
-    result = await get_graph().ainvoke(Command(resume=decision), config=config)
+    run_config = {"configurable": {"thread_id": thread_id}}
+    result = await get_graph().ainvoke(Command(resume=decision), config=run_config)
     if result.get("final_report"):
         logger.info("resume: completed thread_id=%s", thread_id)
         return {"status": "done", "final_report": result["final_report"]}
     # Reject path: re-analysis ran and HITL triggered again
-    state = await get_graph().aget_state(config)
+    state = await get_graph().aget_state(run_config)
     payload = extract_interrupt_payload(state)
     if payload is not None:
         logger.info("resume: re-interrupted thread_id=%s", thread_id)
@@ -180,9 +180,9 @@ async def resume(thread_id: str = Form(...), decision: str = Form(...)):
 
 @app.get("/state/{thread_id}")
 async def get_state(thread_id: str):
-    config = {"configurable": {"thread_id": thread_id}}
+    run_config = {"configurable": {"thread_id": thread_id}}
     try:
-        state = await get_graph().aget_state(config)
+        state = await get_graph().aget_state(run_config)
     except Exception:
         return None
     if not state or not state.values:
@@ -221,8 +221,8 @@ async def ingest():
 async def chat(thread_id: str = Form(...), question: str = Form(...)):
     logger.info("chat: thread_id=%s", thread_id)
     question = validate_question(question)
-    config = {"configurable": {"thread_id": thread_id}}
-    report = (await get_graph().aget_state(config)).values.get("final_report", {})
+    run_config = {"configurable": {"thread_id": thread_id}}
+    report = (await get_graph().aget_state(run_config)).values.get("final_report", {})
     now = time.time()
     # evict stale sessions to prevent unbounded memory growth
     stale = [k for k, (ts, _) in SESSION_BUFFER.items() if now - ts > SESSION_TTL_SECONDS]
