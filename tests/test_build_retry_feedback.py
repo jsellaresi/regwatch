@@ -67,3 +67,18 @@ def test_feedback_changes_between_attempts_so_cache_key_changes():
     attempt_1 = build_retry_feedback({"guardrail_reason": "reason A"})
     attempt_2 = build_retry_feedback({"guardrail_reason": "reason B"})
     assert attempt_1 != attempt_2
+
+
+def test_judge_rejection_without_critical_issues_still_yields_feedback():
+    state = {"judge_scores": {"approved": False, "overall_score": 3.0, "critical_issues": []}}
+    assert "Judge: puntuación global 3.0/10 en el intento" in build_retry_feedback(state)
+
+
+def test_approved_judge_scores_yield_no_feedback():
+    assert build_retry_feedback({"judge_scores": {"approved": True, "overall_score": 9.0}}) == ""
+
+
+def test_human_rejection_is_rendered_with_the_attempt_number():
+    assert "Revisor humano: rechazó el informe del intento 2" in build_retry_feedback(
+        {"human_decision": "reject", "judge_attempt": 2})
+

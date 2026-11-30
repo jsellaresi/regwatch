@@ -27,6 +27,7 @@ texto de las regulaciones recuperadas (proporcionado abajo) como fuente de verda
 2. citation_quality: ¿las citas son verificables contra el texto de las regulaciones proporcionado?
    No las evalúes desde tu memoria — compáralas contra el texto recuperado.
 3. actionability: ¿las remediaciones son concretas y realizables?
+Si algún score es menor que 7, lista en critical_issues los problemas concretos que lo causan.
 No calcules un score global ni una decisión de aprobación: eso se calcula fuera de tu respuesta."""
 
 JUDGE_APPROVAL_THRESHOLD = 7.0

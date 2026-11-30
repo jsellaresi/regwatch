@@ -33,6 +33,7 @@ BAD = GapReport(gaps=[_gap("GDPR Artículo diecisiete")])
 APPROVED = JudgeSubScores(legal_accuracy=9, citation_quality=9, actionability=9)
 REJECTED = JudgeSubScores(legal_accuracy=3, citation_quality=3, actionability=3,
                           critical_issues=["Falta remediación concreta"])
+REJECTED_NO_ISSUES = JudgeSubScores(legal_accuracy=3, citation_quality=3, actionability=3)
 CACHED = {"status": "completed", "gaps": [], "policy_id": "otra-ejecucion"}
 
 
@@ -173,6 +174,21 @@ def test_human_rejection_reruns_the_analysis(monkeypatch):
     assert "__interrupt__" in first and "__interrupt__" in second
     assert len(w.analyzer.calls) == 2
     assert final["final_report"]["status"] == "completed"
+
+
+def test_judge_rejection_without_issues_still_changes_the_retry_prompt(monkeypatch):
+    w = Wiring(monkeypatch, analyzer=[GOOD, GOOD, GOOD], judge=[REJECTED_NO_ISSUES] * 3)
+    w.run()
+    prompts = [_prompt_of(c) for c in w.analyzer.calls]
+    assert len(set(prompts)) == 3  # an identical prompt would be an LLM cache hit on the same report
+
+
+def test_each_human_rejection_sends_a_distinct_prompt(monkeypatch):
+    w = Wiring(monkeypatch, analyzer=[GOOD] * 3, judge=[APPROVED] * 3)
+    w.run("reject", "reject", "approve")
+    prompts = [_prompt_of(c) for c in w.analyzer.calls]
+    assert len(set(prompts)) == 3
+    assert "Revisor humano" in prompts[1]
 
 
 def test_prompt_injection_is_blocked_before_any_analysis(monkeypatch):
