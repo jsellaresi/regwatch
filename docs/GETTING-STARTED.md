@@ -120,9 +120,10 @@ Thresholds that must be met (if they fail, the build is considered broken):
 |---|---|
 | `test_average_precision_above_threshold` | average precision ≥ 0.85 |
 | `test_average_recall_above_threshold` | average recall ≥ 0.80 |
-| `test_no_hallucinated_citations` | 0 citations with incorrect format |
+| `test_citations_have_valid_format` | 0 citations with incorrect format |
+| `test_citations_are_grounded_in_retrieved_text` | ≤ 10% of citations whose article is not in the retrieved regulation text |
 
-If all three tests pass green, the prompt in `staging` is valid for production. Promote it:
+If all four tests pass green, the prompt in `staging` is valid for production. Promote it:
 
 ```bash
 uv run python -m scripts.promote_prompt --from staging --to production

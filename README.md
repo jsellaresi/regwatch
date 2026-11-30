@@ -200,7 +200,7 @@ regwatch/
 ```bash
 uv sync
 uv run pytest tests -q        # no env vars, DB or network required
-uv run pytest evals/eval_suite.py -q       # staging prompt vs the golden dataset (needs live API keys)
+uv run pytest evals/eval_suite.py -q       # staging prompt vs the golden dataset (needs live API keys and the ingested corpus)
 uv run pytest evals/retrieval_suite.py -q  # retrieval + rerank hit rate (needs the corpus ingested, OpenAI key, a reranker)
 ```
 

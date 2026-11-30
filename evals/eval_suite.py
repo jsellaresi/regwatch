@@ -5,10 +5,14 @@ from langchain_anthropic import ChatAnthropic
 from config import MODEL_ANALYZER
 from evals.golden_dataset import GOLDEN_CASES
 from graph.schemas import GapReport, VALID_CITATION_RE
+from graph.nodes import rerank, retrieve_regulations
+from graph.nodes.analyze_compliance import build_analyzer_messages
+from evals.retrieval_eval import score_retrieval
 from config import get_langfuse
 
 MIN_PRECISION = 0.85
 MIN_RECALL = 0.80
+MAX_UNGROUNDED_RATE = 0.10  # provisional, like the thresholds above
 
 _llm = None
 
@@ -45,11 +49,18 @@ def compute_metrics(predicted_refs: set[str], expected_refs: set[str]) -> tuple[
     return precision, recall
 
 
+def ungrounded_refs(predicted_refs: set[str], retrieved: list[dict]) -> list[str]:
+    """Citations whose article is in no retrieved chunk of that regulation: the model cited from memory."""
+    return sorted(r for r in predicted_refs if not score_retrieval(retrieved, r)["article_hit"])
+
+
 def run_single_eval(case: dict) -> dict:
     prompt_obj = get_langfuse().get_prompt("compliance-analyzer", label="staging", cache_ttl_seconds=0)
-    report: GapReport = _get_llm().invoke(
-        f"{prompt_obj.prompt}\n\nDocumento: {case['document_excerpt']}"
-    )
+    state = {"extracted_text": case["document_excerpt"]}
+    candidates = retrieve_regulations(state)["retrieved_regulations"]
+    retrieved = rerank({**state, "retrieved_regulations": candidates})["retrieved_regulations"]
+    msgs = build_analyzer_messages(prompt_obj.prompt, case["document_excerpt"], retrieved, [])
+    report: GapReport = _get_llm().invoke(msgs)
 
     predicted_refs = {g.regulation_ref for g in report.gaps}
     expected_refs = {g["regulation_ref"] for g in case["expected_gaps"]}
@@ -62,7 +73,13 @@ def run_single_eval(case: dict) -> dict:
         "recall": recall,
         "predicted_refs": list(predicted_refs),
         "expected_refs": list(expected_refs),
+        "ungrounded_refs": ungrounded_refs(predicted_refs, retrieved),
     }
+
+
+def ungrounded_rate(results: list[dict]) -> float:
+    total = sum(len(r["predicted_refs"]) for r in results)
+    return sum(len(r["ungrounded_refs"]) for r in results) / total if total else 0.0
 
 
 def average(results: list[dict], key: str) -> float:
@@ -111,7 +128,15 @@ class TestPromptPromotion:
             f"Recall medio {avg_recall:.2f} por debajo del umbral {MIN_RECALL}.\n{format_results(results)}"
         )
 
-    def test_no_hallucinated_citations(self, results):
+    def test_citations_are_grounded_in_retrieved_text(self, results):
+        rate = ungrounded_rate(results)
+        ungrounded = {r["case_id"]: r["ungrounded_refs"] for r in results if r["ungrounded_refs"]}
+        assert rate <= MAX_UNGROUNDED_RATE, (
+            f"{rate:.0%} de las citas no aparece en la regulación recuperada "
+            f"(máx. {MAX_UNGROUNDED_RATE:.0%}): {ungrounded}"
+        )
+
+    def test_citations_have_valid_format(self, results):
         for r in results:
             for ref in r["predicted_refs"]:
                 assert VALID_CITATION_RE.match(ref), (
