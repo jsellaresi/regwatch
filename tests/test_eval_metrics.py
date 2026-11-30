@@ -3,7 +3,8 @@ import inspect
 import pytest
 
 from evals import eval_suite
-from evals.eval_suite import MIN_PRECISION, MIN_RECALL, article_level, average, compute_metrics, format_results
+from evals.eval_suite import (MIN_PRECISION, MIN_RECALL, article_level, average, compute_metrics, format_results,
+                              ungrounded_rate, ungrounded_refs)
 
 
 def _result(case_id, precision, recall, expected, predicted):
@@ -85,7 +86,23 @@ def test_threshold_tests_share_one_evaluation_run():
     # dataset (3x the LLM calls); they must now take the shared `results` fixture.
     for name in ("test_average_precision_above_threshold",
                  "test_average_recall_above_threshold",
-                 "test_no_hallucinated_citations"):
+                 "test_citations_have_valid_format",
+                 "test_citations_are_grounded_in_retrieved_text"):
         method = getattr(eval_suite.TestPromptPromotion, name)
         assert "results" in inspect.signature(method).parameters
         assert "run_single_eval" not in inspect.getsource(method)
+
+
+CHUNKS = [{"regulation": "GDPR", "content": "Artículo 5 ...", "articles": [5]}]
+
+
+def test_a_citation_is_grounded_only_if_its_article_was_retrieved():
+    assert ungrounded_refs({"GDPR Art. 5(1)(e)", "GDPR Art. 17", "MiFID II Art. 23"}, CHUNKS) == [
+        "GDPR Art. 17", "MiFID II Art. 23"]
+
+
+def test_ungrounded_rate_over_all_predicted_citations():
+    results = [{"predicted_refs": ["a", "b"], "ungrounded_refs": ["b"]},
+               {"predicted_refs": ["c", "d"], "ungrounded_refs": []}]
+    assert ungrounded_rate(results) == pytest.approx(0.25)
+    assert ungrounded_rate([]) == 0.0

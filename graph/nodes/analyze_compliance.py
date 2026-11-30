@@ -50,28 +50,34 @@ def build_retry_feedback(state: RegWatchState) -> str:
     return "## Correcciones requeridas del intento anterior\n" + "\n".join(lines) + "\n\n"
 
 
+def build_analyzer_messages(system_prompt: str, extracted_text: str, retrieved_regulations: list[dict],
+                            tool_results: list[dict], retry_feedback: str = "") -> list:
+    """The exact messages sent to the analyzer; shared with the eval gate so it scores the production input."""
+    reg_context = "\n\n".join(f"[{r['regulation']}]\n{r['content']}" for r in retrieved_regulations)
+    tool_context = "\n".join(t.get("result", "") for t in tool_results)
+    return [
+        SystemMessage(content=system_prompt),
+        HumanMessage(content=(
+            f"{retry_feedback}"
+            f"## Documento a analizar\n{extracted_text[:6000]}\n\n"
+            f"## Regulaciones relevantes recuperadas\n{reg_context[:REG_CONTEXT_CHARS]}\n\n"
+            f"## Información adicional de herramientas\n{tool_context[:1000]}\n\n"
+            "Genera el informe de compliance."
+        )),
+    ]
+
+
 @observe(name="analyze_compliance")
 def analyze_compliance(state: RegWatchState) -> dict:
     try:
         system_prompt, prompt_version = _get_versioned_prompt()
         logger.info("analyze_compliance: prompt_version=%s", prompt_version)
-        reg_context = "\n\n".join(f"[{r['regulation']}]\n{r['content']}"
-                                  for r in state["retrieved_regulations"])
-        tool_context = "\n".join(t.get("result", "") for t in state.get("tool_results", []))
         retry_feedback = build_retry_feedback(state)
         if retry_feedback:
             logger.info("analyze_compliance: retrying with feedback from previous attempt")
 
-        msgs = [
-            SystemMessage(content=system_prompt),
-            HumanMessage(content=(
-                f"{retry_feedback}"
-                f"## Documento a analizar\n{state['extracted_text'][:6000]}\n\n"
-                f"## Regulaciones relevantes recuperadas\n{reg_context[:REG_CONTEXT_CHARS]}\n\n"
-                f"## Información adicional de herramientas\n{tool_context[:1000]}\n\n"
-                "Genera el informe de compliance."
-            )),
-        ]
+        msgs = build_analyzer_messages(system_prompt, state["extracted_text"], state["retrieved_regulations"],
+                                       state.get("tool_results", []), retry_feedback)
         report: GapReport = _get_analyzer().invoke(msgs)
         logger.info("analyze_compliance: %d gaps identified", len(report.gaps))
         return {"gap_report": report.model_dump(), "prompt_version": prompt_version, "error": ""}

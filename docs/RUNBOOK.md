@@ -260,7 +260,7 @@ prompt promotion ([ADR-0009](ADR-0009-prompt-versioning-eval-gate.md)).
 uv run pytest evals/eval_suite.py -v
 ```
 
-Thresholds (the build fails if they are not met): precision ≥ 0.85, recall ≥ 0.80, 0 malformed citations.
+Thresholds (the build fails if they are not met): precision ≥ 0.85, recall ≥ 0.80, 0 malformed citations, ≤ 10% citations absent from the retrieved text. The eval retrieves and reranks like production, so it needs the corpus ingested.
 
 ### 6.2 Node and graph path tests (recommended to add)
 

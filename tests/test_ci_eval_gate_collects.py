@@ -53,7 +53,7 @@ def _collect(env_overrides: dict, target: str = "evals/eval_suite.py") -> subpro
 def test_eval_suite_collects_with_ci_env_vars():
     result = _collect(CI_ENV)
     assert result.returncode == 0, result.stdout + result.stderr
-    assert "3 tests collected" in result.stdout
+    assert "4 tests collected" in result.stdout
 
 
 def test_eval_suite_collection_fails_clearly_when_a_var_is_missing():
