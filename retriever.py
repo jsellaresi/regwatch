@@ -5,6 +5,28 @@ from config import DATABASE_URL, MODEL_EMBEDDINGS
 logger = logging.getLogger(__name__)
 
 _hybrid_retriever = None
+_corpus_fingerprint = None
+_engine = None
+
+
+def _get_engine():
+    global _engine
+    if _engine is None:
+        from sqlalchemy import create_engine
+
+        _engine = create_engine(DATABASE_URL)
+    return _engine
+
+
+def _read_corpus_fingerprint(engine) -> tuple:
+    """Row count and total text size of the corpus: changes when any process re-ingests it."""
+    from sqlalchemy import text
+
+    with engine.connect() as conn:
+        row = conn.execute(text(
+            "SELECT count(*), coalesce(sum(length(document)), 0) FROM langchain_pg_embedding"
+        )).one()
+    return tuple(row)
 
 
 def _load_chunks_from_db(engine) -> list:
@@ -25,8 +47,6 @@ def _build_hybrid_retriever():
     from langchain_community.vectorstores import PGVector
     from langchain_community.retrievers import BM25Retriever
     from langchain_classic.retrievers import EnsembleRetriever
-    from sqlalchemy import create_engine
-
     embeddings = OpenAIEmbeddings(model=MODEL_EMBEDDINGS)
     vectorstore = PGVector(
         connection_string=DATABASE_URL,
@@ -35,7 +55,7 @@ def _build_hybrid_retriever():
     )
     semantic = vectorstore.as_retriever(search_kwargs={"k": 20})
 
-    chunks = _load_chunks_from_db(create_engine(DATABASE_URL))
+    chunks = _load_chunks_from_db(_get_engine())
     if not chunks:
         logger.warning("No regulation chunks in DB — using semantic-only retrieval")
         return semantic
@@ -46,12 +66,14 @@ def _build_hybrid_retriever():
 
 
 def get_hybrid_retriever():
-    """Lazily build the hybrid (semantic + BM25) retriever on first real use.
-    Importing this module must not run a DB query or construct a vector store
-    — that only makes sense once DATABASE_URL is actually reachable."""
-    global _hybrid_retriever
-    if _hybrid_retriever is None:
+    """Lazily build the hybrid (semantic + BM25) retriever on first real use, and rebuild it
+    when the corpus changed in the database (e.g. the CLI ingestion ran in another process),
+    since BM25 is an in-memory snapshot. Importing this module must not touch the database."""
+    global _hybrid_retriever, _corpus_fingerprint
+    fingerprint = _read_corpus_fingerprint(_get_engine())
+    if _hybrid_retriever is None or fingerprint != _corpus_fingerprint:
         _hybrid_retriever = _build_hybrid_retriever()
+        _corpus_fingerprint = fingerprint
     return _hybrid_retriever
 
 
