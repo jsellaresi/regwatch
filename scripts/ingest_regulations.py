@@ -148,7 +148,7 @@ def ingest_regulation(pdf_path: str, regulation_name: str,
     # version — clear it rather than risk serving a gap analysis against a
     # since-amended article.
     invalidate_analysis_cache(reason=f"regulation re-ingested: {regulation_name} ({celex})")
-    logger.info("Ingestados %d chunks de %s (%s)", len(chunks), regulation_name, celex)
+    logger.info("Ingested %d chunks of %s (%s)", len(chunks), regulation_name, celex)
 
 
 def main():

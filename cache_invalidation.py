@@ -12,6 +12,7 @@ Langfuse-only CI step — doesn't have to pull in the whole `graph` package
 """
 
 import logging
+from contextlib import closing
 
 import psycopg2
 from config import DATABASE_URL
@@ -24,6 +25,6 @@ INVALIDATE_ANALYSIS_CACHE_SQL = "DELETE FROM analysis_cache"
 def invalidate_analysis_cache(reason: str) -> None:
     """Clear analysis_cache. `reason` is for the log line only, to make it
     obvious in logs *why* every subsequent analysis is a fresh cache miss."""
-    with psycopg2.connect(DATABASE_URL) as conn, conn.cursor() as cur:
+    with closing(psycopg2.connect(DATABASE_URL)) as conn, conn, conn.cursor() as cur:
         cur.execute(INVALIDATE_ANALYSIS_CACHE_SQL)
     logger.info("analysis_cache invalidated (%s)", reason)

@@ -1,6 +1,7 @@
 import logging
 
 from langchain_core.documents import Document
+from graph.nodes.retrieve_regulations import MAX_QUERY_CHARS
 from graph.state import RegWatchState
 from config import COHERE_API_KEY, MODEL_RERANK_COHERE, MODEL_RERANK_LOCAL
 
@@ -45,7 +46,7 @@ def _citable(regs: list[dict]) -> list[dict]:
 
 
 def rerank(state: RegWatchState) -> dict:
-    query = state["extracted_text"][:2000]
+    query = state["extracted_text"][:MAX_QUERY_CHARS]
     regs = _citable(state["retrieved_regulations"])
 
     if COHERE_API_KEY:
