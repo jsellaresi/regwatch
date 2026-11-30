@@ -38,10 +38,14 @@ cp .env.example .env
 | `OPENAI_API_KEY` | ✅ | Embeddings (`text-embedding-3-small`) + Judge (GPT-4o) |
 | `LANGFUSE_PUBLIC_KEY` | ✅ | Observability traces |
 | `LANGFUSE_SECRET_KEY` | ✅ | Observability traces |
-| `LANGFUSE_HOST` | ✅ | e.g. `https://cloud.langfuse.com` |
+| `REGWATCH_API_KEY` | ✅ | Any secret you choose. Every API call must send it in `X-API-Key`; the UI asks for it on load and the API refuses to start without it |
+| `LANGFUSE_HOST` | ❌ | Defaults to `https://cloud.langfuse.com` |
 | `JIRA_API_TOKEN` | ❌ | JIRA authentication token (required if `JIRA_ENABLED=true`) |
 | `JIRA_ENABLED` | ❌ | Set to `true` to create JIRA tickets (default `false`) |
 | `JIRA_BASE_URL` | ❌ | Base URL of your Atlassian instance (e.g. `https://acme.atlassian.net`) |
+| `JIRA_EMAIL` | ❌ | Account the token belongs to (Jira Cloud uses Basic auth `email:token`) |
+| `JIRA_PROJECT_KEY` | ❌ | Project where tickets are created |
+| `TAVILY_API_KEY` | ❌ | Enables the web-search enrichment tool |
 | `COHERE_API_KEY` | ❌ | Cloud reranking (uses a local model if not set) |
 
 ---
@@ -84,11 +88,7 @@ docker compose exec db psql -U regwatch -d regwatch -c "SELECT count(*) AS chunk
 # Should return > 2000 chunks
 ```
 
-**Optional — create the HNSW vector index for faster searches:**
-
-```bash
-docker compose exec db psql -U regwatch -d regwatch -c "CREATE INDEX IF NOT EXISTS idx_emb_hnsw ON langchain_pg_embedding USING hnsw (embedding vector_cosine_ops) WITH (m=16, ef_construction=64);"
-```
+The HNSW vector index is created automatically at the end of every ingestion.
 
 > You only need to re-run ingestion if a regulation is modified or you add new regulations to `data/`.
 
@@ -100,7 +100,7 @@ docker compose exec db psql -U regwatch -d regwatch -c "CREATE INDEX IF NOT EXIS
 docker compose exec api python -m scripts.register_prompts
 ```
 
-This creates the versioned prompt in LangFuse. Like the corpus, it only needs to be done once (the startup check skips it if it is already registered).
+This creates the versioned prompt in LangFuse. Like the corpus, it only needs to be done once. The API does not register prompts at startup.
 
 ---
 
@@ -144,16 +144,14 @@ The system is now ready. To analyze an internal policy document:
 The pipeline nodes light up in real time as the analysis progresses:
 
 ```
-Caché → Extracción → Guardrail entrada → Recuperación → Reranking
-     → Herramientas → Análisis → Guardrail salida → Juez → (¿Revisión humana?) → Informe
+Cache → Extracción → Guardrail entrada → Retrieval → Reranking → Tools → Análisis
+      → Guardrail salida → Judge → Revisión humana → Informe → Tickets JIRA → Memoria
 ```
 
-UI labels, in order: Caché (Cache), Extracción (Extraction), Guardrail entrada (Input guardrail), Recuperación
-(Retrieval), Reranking, Herramientas (Tools), Análisis (Analysis), Guardrail salida (Output guardrail), Juez (Judge),
-¿Revisión humana? (Human review?), Informe (Report).
+These are the 13 UI steps, in order: Cache, Extracción (Extraction), Guardrail entrada (Input guardrail), Retrieval, Reranking, Tools, Análisis (Analysis), Guardrail salida (Output guardrail), Judge, Revisión humana (Human review), Informe (Report), Tickets JIRA and Memoria (Memory).
 
 The final report shows:
-- **Detected gaps** with regulatory references and risk level (ALTO / MEDIO / BAJO = HIGH / MEDIUM / LOW)
+- **Detected gaps** with regulatory references and risk level (HIGH / MEDIUM / LOW)
 - **Remediation** suggested per gap
 - **JIRA tickets** (if `JIRA_API_TOKEN` is configured)
 - **Memory diff** — what was resolved vs. still open vs. new since the last analysis of the same policy
@@ -166,7 +164,7 @@ If the LLM judge rejects the report after 3 attempts, or the output guardrail fa
 shows an alert **"Revisión humana requerida"** ("Human review required") in the UI.
 
 - Click **Aprobar informe** (Approve report) to continue to the final report
-- Click **Rechazar** (Reject) to re-run the analysis
+- Click **Rechazar y re-analizar** (Reject and re-analyze) to discard this analysis and run a new one
 
 ---
 

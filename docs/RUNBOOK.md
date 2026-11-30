@@ -16,6 +16,7 @@ References: architecture decisions in [`docs/`](README.md).
 - External service keys in a `.env` file (copy of `.env.example`):
   - `ANTHROPIC_API_KEY` — analysis + Vision (required).
   - `OPENAI_API_KEY` — embeddings + judge (required).
+  - `REGWATCH_API_KEY` — any secret you choose; the API refuses to start without it (required).
   - `LANGFUSE_PUBLIC_KEY` / `LANGFUSE_SECRET_KEY` / `LANGFUSE_HOST` — observability and prompts (required).
   - `COHERE_API_KEY` — reranking (optional; without it the local BGE reranker is used).
   - `JIRA_API_TOKEN` — ticket creation (optional for testing; see "no-JIRA mode" below).
@@ -90,20 +91,13 @@ amendment). The PDFs are already in `data/`.
 docker compose exec api python -m scripts.ingest_regulations
 ```
 
-This splits the documents by article, embeds them, and upserts into pgvector. After ingestion, create the
-HNSW index (see [ADR-0004](ADR-0004-hnsw-vector-index.md)):
-
-```bash
-docker compose exec db psql -U regwatch -d regwatch -c \
-"CREATE INDEX IF NOT EXISTS idx_emb_hnsw ON langchain_pg_embedding \
- USING hnsw (embedding vector_cosine_ops) WITH (m=16, ef_construction=64);"
-```
+This splits the documents by article, embeds them, and upserts into pgvector. The HNSW index
+(see [ADR-0004](ADR-0004-hnsw-vector-index.md)) is created automatically at the end of ingestion.
 
 **Verify the load:**
 
 ```bash
-docker compose exec db psql -U regwatch -d regwatch -c `
-"SELECT count(*) AS chunks FROM langchain_pg_embedding;"
+docker compose exec db psql -U regwatch -d regwatch -c \n"SELECT count(*) AS chunks FROM langchain_pg_embedding;"
 # Should return thousands of chunks (>0).
 ```
 
@@ -154,11 +148,11 @@ These are **all** the paths to test:
 | C13 | **Judge — escalates to HITL** | Report rejected 3 times | `human_review_checkpoint` (does NOT auto-approve) |
 | C14 | **HITL — approve** | `POST /resume decision=approve` | Continues to `format_report` |
 | C15 | **HITL — reject** | `POST /resume decision=reject` | Retries `analyze_compliance` |
-| C16 | **Tickets — with gaps** | Policy with HIGH/MEDIUM gaps | JIRA tickets created; `jira_ticket_ids` populated |
+| C16 | **Tickets — with gaps** | Policy with HIGH/MEDIUM gaps | JIRA tickets created (check them in JIRA; the ids are in the graph state, not in the API response) |
 | C17 | **Tickets — no gaps** | Compliant policy (no gaps) | No tickets; empty list |
 | C18 | **Memory — first submission** | First time for a `policy_id` | `memory_diff`: resolved/open=[], new=current gaps |
 | C19 | **Memory — corrected resubmission** | Resubmit v2 with a fixed gap | `resolved` contains the fixed gap |
-| C20 | **Reranking — Cohere vs local** | With/without `COHERE_API_KEY` | Same top-5; different reranker path |
+| C20 | **Reranking — Cohere vs local** | With/without `COHERE_API_KEY` | Same top-8; different reranker path |
 | C21 | **SSE streaming** | UI or `POST /analyze/stream` | `node` events per node + final `done` |
 | C22 | **Follow-up chat** | `POST /chat` after a report | Response using the report + session buffer |
 
@@ -188,9 +182,9 @@ uv run python -m scripts.make_fixtures
 
 ```bash
 # C1: first submission → full pipeline
-curl -s -X POST localhost:8000/analyze -F "file=@fixtures/policy_retencion.pdf" -F "policy_id=p1" | jq .
+curl -s -X POST -H "X-API-Key: $REGWATCH_API_KEY" localhost:8000/analyze -F "file=@fixtures/policy_retencion.pdf" -F "policy_id=p1" | jq .
 # C2: same PDF again → near-instant response (cache hit)
-time curl -s -X POST localhost:8000/analyze -F "file=@fixtures/policy_retencion.pdf" -F "policy_id=p1" | jq .status
+time curl -s -X POST -H "X-API-Key: $REGWATCH_API_KEY" localhost:8000/analyze -F "file=@fixtures/policy_retencion.pdf" -F "policy_id=p1" | jq .status
 ```
 
 Check in LangFuse that the second run only has the `check_cache` span.
@@ -217,16 +211,15 @@ Every analysis pauses for human review ([ADR-0011](ADR-0011-human-in-the-loop-in
 
 ```bash
 # C16 + C18: gaps + first submission
-curl -s -X POST localhost:8000/analyze -F "file=@fixtures/policy_retencion.pdf" -F "policy_id=pol-mem" | jq '.gaps, .jira_ticket_ids, .memory_diff'
+curl -s -X POST -H "X-API-Key: $REGWATCH_API_KEY" localhost:8000/analyze -F "file=@fixtures/policy_retencion.pdf" -F "policy_id=pol-mem" | jq '.gaps, .memory_diff'
 # C19: corrected resubmission → the gap appears in resolved
-curl -s -X POST localhost:8000/analyze -F "file=@fixtures/policy_retencion_v2.pdf" -F "policy_id=pol-mem" | jq '.memory_diff'
+curl -s -X POST -H "X-API-Key: $REGWATCH_API_KEY" localhost:8000/analyze -F "file=@fixtures/policy_retencion_v2.pdf" -F "policy_id=pol-mem" | jq '.memory_diff'
 # C17: compliant policy → gaps [] and no tickets
-curl -s -X POST localhost:8000/analyze -F "file=@fixtures/policy_limpia.pdf" -F "policy_id=pol-ok" | jq '.gaps, .jira_ticket_ids'
+curl -s -X POST -H "X-API-Key: $REGWATCH_API_KEY" localhost:8000/analyze -F "file=@fixtures/policy_limpia.pdf" -F "policy_id=pol-ok" | jq '.gaps'
 ```
 
 > **No-JIRA mode (testing):** if you do not want to create real tickets, export an invalid `JIRA_API_TOKEN`
-> and check that `create_jira_ticket` returns the error without bringing down the graph (the `jira_ticket_ids`
-> will contain the error message). For automated tests, mock the tool (see §6).
+> and check in the API logs that ticket creation fails without bringing down the graph (the report is still returned). For automated tests, mock the tool (see §6).
 
 ### 5.6 Human-in-the-loop (C10, C13, C14, C15)
 
@@ -237,9 +230,9 @@ checkpoint is reached:
 ```bash
 # The run pauses and /analyze/stream emits the "needs_review" event.
 # Resume by approving:
-curl -s -X POST localhost:8000/resume -F "thread_id=pol-mem:policy_retencion.pdf" -F "decision=approve" | jq .status
+curl -s -X POST -H "X-API-Key: $REGWATCH_API_KEY" localhost:8000/resume -F "thread_id=pol-mem:policy_retencion.pdf" -F "decision=approve" | jq .status
 # ...or by rejecting (re-analyzes):
-curl -s -X POST localhost:8000/resume -F "thread_id=pol-mem:policy_retencion.pdf" -F "decision=reject"  | jq .
+curl -s -X POST -H "X-API-Key: $REGWATCH_API_KEY" localhost:8000/resume -F "thread_id=pol-mem:policy_retencion.pdf" -F "decision=reject"  | jq .
 ```
 
 > The `thread_id` is `"{policy_id}:{file_name}"` (see `api/main.py`).
@@ -248,9 +241,9 @@ curl -s -X POST localhost:8000/resume -F "thread_id=pol-mem:policy_retencion.pdf
 
 ```bash
 # C21: watch per-node events live
-curl -N -X POST localhost:8000/analyze/stream -F "file=@fixtures/policy_retencion.pdf" -F "policy_id=p-sse"
+curl -N -X POST -H "X-API-Key: $REGWATCH_API_KEY" localhost:8000/analyze/stream -F "file=@fixtures/policy_retencion.pdf" -F "policy_id=p-sse"
 # C22: ask about the finished report ("Which is the highest-risk gap and why?")
-curl -s -X POST localhost:8000/chat -F "thread_id=p-sse:policy_retencion.pdf" \
+curl -s -X POST -H "X-API-Key: $REGWATCH_API_KEY" localhost:8000/chat -F "thread_id=p-sse:policy_retencion.pdf" \
   -F "question=¿Cuál es el gap de mayor riesgo y por qué?" | jq .answer
 ```
 
@@ -264,7 +257,7 @@ Validates precision/recall and citation format against the golden dataset. It is
 prompt promotion ([ADR-0009](ADR-0009-prompt-versioning-eval-gate.md)).
 
 ```bash
-docker compose exec api pytest evals/eval_suite.py -v
+uv run pytest evals/eval_suite.py -v
 ```
 
 Thresholds (the build fails if they are not met): precision ≥ 0.85, recall ≥ 0.80, 0 malformed citations.
@@ -300,7 +293,7 @@ Target coverage per test: **C2, C3, C11, C12, C13, C14, C15, C17, C18, C19** (th
 ones). C5/C6/C7/C8/C20/C21/C22 are better tested as integration tests.
 
 ```bash
-docker compose exec api pytest tests/ -v
+uv run pytest tests -q
 ```
 
 ---
@@ -309,7 +302,7 @@ docker compose exec api pytest tests/ -v
 
 Before signing off on a deployment, verify:
 
-- [ ] `docker compose up` leaves the 3 services *healthy*.
+- [ ] `docker compose up` starts the 3 services (`db` reports *healthy*).
 - [ ] The corpus is loaded (§3.1: `count(*) > 0` and the HNSW index exists).
 - [ ] The prompt is registered in LangFuse (`label=production`).
 - [ ] C1, C2, C3, C16, C17, C18, C19 verified via curl.

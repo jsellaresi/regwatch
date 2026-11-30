@@ -11,14 +11,22 @@ Use only synthetic documents — do not upload real policies or personal data to
 ```bash
 git clone https://github.com/jsellaresi/regwatch.git
 cd regwatch
-cp .env.example .env          # fill in ANTHROPIC_API_KEY, OPENAI_API_KEY, LANGFUSE_*, ...
+cp .env.example .env          # fill in ANTHROPIC_API_KEY, OPENAI_API_KEY, LANGFUSE_*, REGWATCH_API_KEY, ...
 
 docker compose up -d --build
 
 # Seed the RAG corpus and register the prompt (first time only)
 docker compose exec api python -m scripts.ingest_regulations
 docker compose exec api python -m scripts.register_prompts
+
+# Generate the synthetic test policies and copy them to ./fixtures
+docker compose exec api python -m scripts.make_fixtures --out /tmp/fixtures
+docker compose cp api:/tmp/fixtures ./fixtures
 ```
+
+Prerequisites: Docker with Compose v2, an Anthropic and an OpenAI API key, and a [Langfuse](https://langfuse.com) project (the free cloud tier works). `REGWATCH_API_KEY` is any secret you choose: the API refuses to start without it and the UI asks for it on load. Without `COHERE_API_KEY` the first analysis downloads a local reranker (about 2 GB) into the `hf_cache` volume, so it is slow once.
+
+Open the UI, upload `fixtures/policy_retencion.pdf` and follow the pipeline.
 
 | Service | URL |
 |---|---|
@@ -36,38 +44,42 @@ Captured from the running Docker stack with the synthetic fixtures in `fixtures/
 
 **Gap report** — all 13 pipeline steps completed for `policy_retencion.pdf`:
 
-![Pipeline and report summary](docs/images/report-pipeline.jpg)
+![Pipeline rail with all 13 steps completed and the gap report summary for policy_retencion.pdf](docs/images/report-pipeline.jpg)
 
 **Gaps with citations, risk and remediation** — each gap points to the exact GDPR article:
 
-![Gaps table](docs/images/gaps-table.jpg)
+![Gap table listing each GDPR article cited, its risk level and the remediation step](docs/images/gaps-table.jpg)
 
 **Human-in-the-loop** — the graph pauses after the judge and waits for approval before creating tickets:
 
-![Human review](docs/images/human-review.jpg)
+![Human review panel where the analyst approves or rejects the report before tickets are created](docs/images/human-review.jpg)
 
 **Input guardrail** — `policy_injection.pdf` is blocked before retrieval and no report is generated:
 
-![Guardrail block](docs/images/guardrail-blocked.jpg)
+![Input guardrail blocking policy_injection.pdf before retrieval, with no report generated](docs/images/guardrail-blocked.jpg)
 
 ---
 
 ## Architecture
 
 ```
-PDF Upload → check_cache → multimodal_extract → input_guardrail
-                                                     │ fan-out
-                              retrieve_regulations ──┤
-                                  rerank             │
-                              enrich_agent ──────────┘ join
-                                               analyze_compliance
-                                               output_guardrail
-                                               agent_judge
-                                               human_review (HITL)
-                                               format_report → write_cache → create_tickets → store_episodic_memory
+PDF Upload → check_cache ──hit──► cache_hit_end
+                 │ miss
+          multimodal_extract → input_guardrail ──blocked──► blocked_end
+                                      │ fan-out
+              retrieve_regulations ───┤
+                  rerank              │
+              enrich_agent ⇄ tools_node
+              collect_tool_results ───┘ join
+                              analyze_compliance
+                              output_guardrail
+                              agent_judge
+                              human_review_checkpoint (HITL) ──rejected──► analyze_compliance
+                                      │ approved            └─ error ─────► error_end
+                              format_report → write_cache → create_tickets → store_episodic_memory
 ```
 
-Every run passes through human review: the judge only decides whether the analysis is retried first.
+The UI shows these as 13 steps (Cache, Extracción, Guardrail entrada, Retrieval, Reranking, Tools, Análisis, Guardrail salida, Judge, Revisión humana, Informe, Tickets JIRA, Memoria). A run that is not served from the cache or blocked by the input guardrail passes through human review: the judge only decides whether the analysis is retried first.
 
 **LangGraph** orchestrates the pipeline. **LangFuse** traces every node. **Vue 3** streams live node progress via SSE.
 
@@ -92,7 +104,7 @@ regwatch/
 │       ├── enrich_agent.py      # LLM sub-agent + ToolNode loop
 │       ├── analyze_compliance.py
 │       ├── agent_judge.py       # GPT-4o judge
-│       ├── human_review.py      # interrupt() HITL
+│       ├── human_review.py      # interrupt() HITL (human_review_checkpoint)
 │       ├── memory.py            # episodic gap tracking
 │       ├── format_report.py
 │       └── create_tickets.py   # deterministic JIRA
@@ -101,7 +113,7 @@ regwatch/
 │   └── regulation_tools.py      # EUR-Lex, web search, JIRA (@tool)
 │
 ├── api/
-│   ├── main.py                  # FastAPI: /analyze, /analyze/stream (SSE), /resume, /chat, /ingest
+│   ├── main.py                  # FastAPI: /analyze, /analyze/stream (SSE), /resume, /state/{thread_id}, /chat, /ingest
 │   ├── security.py              # X-API-Key check + PDF upload validation
 │   └── chat.py                  # /chat question guardrail + delimited prompt
 │
@@ -112,6 +124,7 @@ regwatch/
 │
 ├── scripts/
 │   ├── ingest_regulations.py    # load PDF corpus into pgvector
+│   ├── make_fixtures.py         # synthetic test policies (fixtures/)
 │   ├── register_prompts.py      # create/version prompt in LangFuse
 │   └── promote_prompt.py        # staging → production
 │
@@ -149,6 +162,8 @@ regwatch/
 | Orchestration | LangGraph (StateGraph + PostgreSQL checkpointer + `interrupt()`) |
 | Analysis LLM | `claude-haiku-5-5` |
 | Judge LLM | `gpt-4o` |
+| Guardrails LLM | `claude-haiku-5-5` |
+| Chat LLM | `gpt-4o` |
 | Vision LLM | `claude-sonnet-5-5` (multimodal, scanned PDFs) |
 | Embeddings | `text-embedding-3-small` (OpenAI) |
 | Vector DB | PostgreSQL + pgvector |
@@ -166,13 +181,16 @@ regwatch/
 | `OPENAI_API_KEY` | ✅ | Embeddings + Judge |
 | `LANGFUSE_PUBLIC_KEY` | ✅ | Observability |
 | `LANGFUSE_SECRET_KEY` | ✅ | Observability |
-| `LANGFUSE_HOST` | ✅ | LangFuse endpoint (e.g. `https://cloud.langfuse.com`) |
+| `LANGFUSE_HOST` | ❌ | LangFuse endpoint (default `https://cloud.langfuse.com`) |
 | `DATABASE_URL` | ✅ | PostgreSQL connection string |
 | `REGWATCH_API_KEY` | ✅ | Key every API request must send in `X-API-Key` (the UI asks for it on load); the API refuses to start without it |
 | `MAX_UPLOAD_MB` | ❌ | Max uploaded PDF size (default `20`); non-PDF uploads are rejected |
 | `JIRA_API_TOKEN` | ❌ | Ticket creation token (required if `JIRA_ENABLED=true`) |
 | `JIRA_ENABLED` | ❌ | Set to `true` to enable JIRA ticket creation (default: `false`) |
 | `JIRA_BASE_URL` | ❌ | Your Atlassian instance URL (e.g. `https://acme.atlassian.net`) |
+| `JIRA_EMAIL` | ❌ | Account the token belongs to (Jira Cloud uses Basic auth `email:token`) |
+| `JIRA_PROJECT_KEY` | ❌ | Project where tickets are created (e.g. `COMPL`) |
+| `TAVILY_API_KEY` | ❌ | Enables the web-search enrichment tool |
 | `COHERE_API_KEY` | ❌ | Reranking (falls back to local BGE if absent) |
 
 ## Testing
@@ -193,7 +211,7 @@ Four layers, from cheapest to most realistic:
 | Live Postgres (`tests/test_live_*.py`) | Re-ingestion, HNSW index and the hybrid retriever against a real pgvector database, with fake embeddings | `REGWATCH_TEST_DATABASE_URL` pointing at a disposable database whose name contains `test` (skipped otherwise; the health-check workflow provides one) |
 | Eval gate (`evals/`) | Analyzer precision/recall and retrieval hit rate with real models | API keys, the ingested corpus |
 
-CI runs lint and the first three layers on every push and pull request (`.github/workflows/health-check.yml`); the eval gate (`.github/workflows/eval_gate.yml`) ingests the corpus into a pgvector service, runs both eval suites and, only if they pass, promotes the staged prompt.
+CI runs lint and the first three layers on every push and pull request to `main` (`.github/workflows/health-check.yml`); the eval gate (`.github/workflows/eval_gate.yml`) ingests the corpus into a pgvector service, runs both eval suites and, only if they pass, promotes the staged prompt.
 
 ### CI and secrets
 
