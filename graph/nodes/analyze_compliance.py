@@ -35,8 +35,16 @@ def build_retry_feedback(state: RegWatchState) -> str:
     guardrail_reason = state.get("guardrail_reason")
     if guardrail_reason:
         lines.append(f"- Guardrail de salida: {guardrail_reason}")
-    critical_issues = (state.get("judge_scores") or {}).get("critical_issues") or []
+    judge_scores = state.get("judge_scores") or {}
+    critical_issues = judge_scores.get("critical_issues") or []
     lines.extend(f"- Judge: {issue}" for issue in critical_issues)
+    if judge_scores and not judge_scores.get("approved", True) and not critical_issues:
+        lines.append(f"- Judge: puntuación global {judge_scores.get('overall_score', 0):.1f}/10 en el intento "
+                     f"{state.get('judge_attempt', 0)}, por debajo del umbral; "
+                     "mejora la precisión legal, las citas y las remediaciones")
+    if state.get("human_decision") == "reject":
+        lines.append(f"- Revisor humano: rechazó el informe del intento {state.get('judge_attempt', 0)}; "
+                     "revisa los gaps y su justificación")
     if not lines:
         return ""
     return "## Correcciones requeridas del intento anterior\n" + "\n".join(lines) + "\n\n"
