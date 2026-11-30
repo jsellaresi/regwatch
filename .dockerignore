@@ -8,3 +8,10 @@ frontend/node_modules/
 frontend/dist/
 docs/
 *.md
+
+.git
+.github/
+.env.*
+.vscode/
+.ruff_cache/
+*.egg-info
