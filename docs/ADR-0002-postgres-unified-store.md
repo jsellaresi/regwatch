@@ -21,7 +21,7 @@ the points of failure and the operational cost for a mid-sized team.
 Use **PostgreSQL as a single store** for all four needs:
 
 - **pgvector** for embeddings and similarity search (see [ADR-0004](ADR-0004-hnsw-vector-index.md)).
-- **`PostgresSaver`** from LangGraph for checkpoints.
+- **`AsyncPostgresSaver`** from LangGraph for checkpoints.
 - `analysis_cache` table (result cache) + `SQLAlchemyCache` (LLM cache).
 - `policy_episodes` table for episodic memory.
 
@@ -47,5 +47,5 @@ Use **PostgreSQL as a single store** for all four needs:
 
 ## References
 
-- Code: `migrations/001_cache.sql`, `002_memory.sql`.
+- Code: `migrations/001_cache.sql`, `002_memory.sql`, `003_fix_llm_cache.sql`.
 - Course: Block 10 (PostgreSQL + pgvector, unified stack).

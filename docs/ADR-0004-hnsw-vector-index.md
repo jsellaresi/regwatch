@@ -25,7 +25,7 @@ lookup of the latest episode per policy.
 CREATE INDEX ON langchain_pg_embedding
   USING hnsw (embedding vector_cosine_ops)
   WITH (m = 16, ef_construction = 64);
--- at query time: SET hnsw.ef_search = 40;
+-- query time: pgvector's default hnsw.ef_search (40) applies; the code does not set it
 ```
 
 - `m = 16`: number of connections per node (recall/memory balance, recommended default value).
@@ -70,7 +70,7 @@ policy" (`WHERE policy_id = ? ORDER BY created_at DESC LIMIT 1`) without a sort.
 **Negative / trade-offs**
 - HNSW uses more memory and builds more slowly than IVFFlat (irrelevant here: the corpus is thousands of
   chunks, not millions).
-- `ef_search` is a parameter to tune: higher = more recall and more latency.
+- `ef_search` is a parameter to tune (the default is used today): higher = more recall and more latency.
 
 ## Alternatives considered
 
