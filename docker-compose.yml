@@ -3,10 +3,10 @@ services:
     image: pgvector/pgvector:pg16
     environment:
       POSTGRES_USER: regwatch
-      POSTGRES_PASSWORD: regwatch
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-regwatch}
       POSTGRES_DB: regwatch
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./docker/init-db.sql:/docker-entrypoint-initdb.d/00-init.sql:ro
@@ -23,9 +23,9 @@ services:
     build: .
     env_file: .env
     environment:
-      DATABASE_URL: postgresql://regwatch:regwatch@db:5432/regwatch
+      DATABASE_URL: postgresql://regwatch:${POSTGRES_PASSWORD:-regwatch}@db:5432/regwatch
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     depends_on:
       db:
         condition: service_healthy
@@ -37,7 +37,7 @@ services:
     build:
       context: ./frontend
     ports:
-      - "5173:80"
+      - "127.0.0.1:5173:80"
     volumes:
       - ./docker/nginx.conf:/etc/nginx/conf.d/default.conf:ro
     depends_on:
