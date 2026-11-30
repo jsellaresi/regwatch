@@ -6,9 +6,12 @@ from langchain_core.messages import SystemMessage, HumanMessage
 from langfuse import observe
 from graph.state import RegWatchState
 from graph.schemas import GapReport
-from config import get_langfuse
+from config import get_langfuse, langfuse_configured
+from prompts import ANALYZER_PROMPT
 
 logger = logging.getLogger(__name__)
+
+LOCAL_PROMPT_VERSION = "local"
 
 _analyzer = None
 
@@ -21,8 +24,13 @@ def _get_analyzer():
 
 
 def _get_versioned_prompt() -> tuple[str, str]:
-    prompt_obj = get_langfuse().get_prompt("compliance-analyzer", label="production")
-    return prompt_obj.prompt, str(prompt_obj.version)
+    if langfuse_configured():
+        try:
+            prompt_obj = get_langfuse().get_prompt("compliance-analyzer", label="production")
+            return prompt_obj.prompt, str(prompt_obj.version)
+        except Exception as e:
+            logger.warning("Langfuse prompt unavailable (%s); using the local prompt", type(e).__name__)
+    return ANALYZER_PROMPT, LOCAL_PROMPT_VERSION
 
 
 def build_retry_feedback(state: RegWatchState) -> str:

@@ -12,8 +12,6 @@ _REQUIRED_KEYS = (
     "ANTHROPIC_API_KEY",
     "OPENAI_API_KEY",
     "DATABASE_URL",
-    "LANGFUSE_PUBLIC_KEY",
-    "LANGFUSE_SECRET_KEY",
 )
 
 
@@ -23,6 +21,16 @@ def validate_required() -> None:
         raise RuntimeError(
             f"Faltan variables de entorno obligatorias: {', '.join(missing)} (revisa tu .env)"
         )
+
+
+def langfuse_configured() -> bool:
+    keys = (os.getenv("LANGFUSE_PUBLIC_KEY", "").strip(), os.getenv("LANGFUSE_SECRET_KEY", "").strip())
+    return all(k and not k.endswith("...") for k in keys)
+
+
+def require_langfuse() -> None:
+    if not langfuse_configured():
+        raise RuntimeError("Faltan LANGFUSE_PUBLIC_KEY y LANGFUSE_SECRET_KEY (revisa tu .env)")
 
 
 ANTHROPIC_API_KEY  = os.getenv("ANTHROPIC_API_KEY", "")

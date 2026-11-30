@@ -5,3 +5,4 @@ import config
 # hard requirement here. Fail fast with one clear message instead of letting
 # a random downstream call surface a confusing error mid-run.
 config.validate_required()
+config.require_langfuse()

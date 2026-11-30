@@ -39,6 +39,7 @@ cp .env.example .env
 | `LANGFUSE_PUBLIC_KEY` | ✅ | Observability traces |
 | `LANGFUSE_SECRET_KEY` | ✅ | Observability traces |
 | `REGWATCH_API_KEY` | ✅ | Any secret you choose. Every API call must send it in `X-API-Key`; the UI asks for it on load and the API refuses to start without it |
+| `LANGFUSE_PUBLIC_KEY` / `LANGFUSE_SECRET_KEY` | ❌ | Both or neither. Enable traces and prompt versioning; without them the bundled prompt is used |
 | `LANGFUSE_HOST` | ❌ | Defaults to `https://cloud.langfuse.com` |
 | `JIRA_API_TOKEN` | ❌ | JIRA authentication token (required if `JIRA_ENABLED=true`) |
 | `JIRA_ENABLED` | ❌ | Set to `true` to create JIRA tickets (default `false`) |
@@ -94,13 +95,15 @@ The HNSW vector index is created automatically at the end of every ingestion.
 
 ---
 
-## 4. Register the analysis prompt (once)
+## 4. Register the analysis prompt (optional, once)
+
+Skip this step if you did not configure Langfuse: the analyzer then uses the prompt bundled in `prompts.py` and the report shows `prompt_version: "local"`.
 
 ```bash
 docker compose exec api python -m scripts.register_prompts
 ```
 
-This creates the versioned prompt in LangFuse. Like the corpus, it only needs to be done once. The API does not register prompts at startup.
+This creates the versioned prompt in LangFuse. Like the corpus, it only needs to be done once. The API does not register prompts at startup. If Langfuse is configured but unreachable, the analyzer also falls back to the local prompt and logs a warning.
 
 ---
 
