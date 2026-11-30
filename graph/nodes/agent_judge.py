@@ -5,6 +5,7 @@ from langchain_openai import ChatOpenAI
 from config import MODEL_JUDGE, REG_CONTEXT_CHARS
 from langchain_core.prompts import ChatPromptTemplate
 from langfuse import observe
+from graph.errors import PipelineError
 from graph.state import RegWatchState
 from graph.schemas import JudgeSubScores
 from observability.tracing import log_judge_scores
@@ -59,11 +60,14 @@ def agent_judge(state: RegWatchState) -> dict:
          "## Regulaciones relevantes recuperadas\n{regulations}\n\n"
          "## Documento original (extracto)\n{document}\n\nEvalúa el informe."),
     ])
-    sub_scores: JudgeSubScores = (prompt | _get_llm_judge()).invoke({
-        "report": json.dumps(state["gap_report"], ensure_ascii=False),
-        "regulations": reg_context[:REG_CONTEXT_CHARS],
-        "document": state["extracted_text"][:2000],
-    })
+    try:
+        sub_scores: JudgeSubScores = (prompt | _get_llm_judge()).invoke({
+            "report": json.dumps(state["gap_report"], ensure_ascii=False),
+            "regulations": reg_context[:REG_CONTEXT_CHARS],
+            "document": state["extracted_text"][:2000],
+        })
+    except Exception as e:
+        raise PipelineError(f"El judge no pudo evaluar el informe ({type(e).__name__}).") from e
     overall_score, approved = compute_judge_verdict(
         sub_scores.legal_accuracy, sub_scores.citation_quality, sub_scores.actionability,
     )

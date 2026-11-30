@@ -5,12 +5,14 @@ from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI, UploadFile, Form
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from sse_starlette.sse import EventSourceResponse
 from langgraph.types import Command
 from langchain_openai import ChatOpenAI
 import config
 from config import MODEL_CHAT
 from graph import get_graph, init_graph
+from graph.errors import PipelineError
 from api.chat import build_chat_messages, validate_question
 from api.interrupts import extract_interrupt_payload
 from api.security import read_pdf_upload, require_api_key
@@ -51,6 +53,14 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+
+@app.exception_handler(PipelineError)
+async def pipeline_error_handler(request, exc: PipelineError):
+    logger.error("pipeline error: %s", exc)
+    return JSONResponse(status_code=502, content={"status": "error", "error": str(exc)})
+
 
 _chat_llm = None
 
@@ -140,9 +150,10 @@ async def analyze_stream(file: UploadFile, policy_id: str = Form(...), thread_id
                 yield {"event": "done", "data": json.dumps(final)}
             else:
                 logger.info("stream: pipeline paused at HITL, no done event thread_id=%s", thread_id)
-        except Exception:
+        except Exception as e:
             logger.exception("stream: event_generator error thread_id=%s", thread_id)
-            yield {"event": "error", "data": json.dumps({"error": "pipeline failed"})}
+            message = str(e) if isinstance(e, PipelineError) else "El análisis falló por un error interno; revisa los logs de la API."
+            yield {"event": "done", "data": json.dumps({"status": "error", "error": message})}
 
     return EventSourceResponse(event_generator())
 

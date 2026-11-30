@@ -6,6 +6,7 @@ from config import MODEL_VISION
 from langchain_core.messages import HumanMessage
 from langfuse import observe
 from config import get_langfuse
+from graph.errors import PipelineError
 from graph.llm_text import message_text
 from graph.state import RegWatchState
 import document_store
@@ -22,10 +23,36 @@ def _get_llm_vision():
     return _llm_vision
 
 
+def _ocr_page(img_b64: str, page_number: int):
+    try:
+        return _get_llm_vision().invoke([
+            HumanMessage(content=[
+                {"type": "image", "source": {"type": "base64", "media_type": "image/png", "data": img_b64}},
+                {
+                    "type": "text",
+                    "text": (
+                        "Extrae todo el texto de esta página de política interna. "
+                        "Preserva la estructura de tablas usando formato markdown. "
+                        "No omitas ningún contenido."
+                    ),
+                },
+            ])
+        ])
+    except Exception as e:
+        raise PipelineError(
+            f"No se pudo extraer el texto de la página escaneada {page_number} ({type(e).__name__})."
+        ) from e
+
+
 @observe(name="multimodal_extract")
 def multimodal_extract(state: RegWatchState) -> dict:
     trace_url = get_langfuse().get_trace_url() or ""
-    doc = fitz.open(stream=document_store.get(state["doc_hash"]), filetype="pdf")
+    try:
+        doc = fitz.open(stream=document_store.get(state["doc_hash"]), filetype="pdf")
+    except LookupError:
+        raise PipelineError("El documento ya no está disponible (la API se reinició o caducó); súbelo de nuevo.") from None
+    except Exception as e:
+        raise PipelineError(f"No se pudo leer el PDF ({type(e).__name__}); comprueba que no esté dañado.") from e
     logger.info("multimodal_extract: %s — %d pages", state["document_name"], len(doc))
 
     full_text_parts = []
@@ -41,26 +68,7 @@ def multimodal_extract(state: RegWatchState) -> dict:
         img_bytes = pix.tobytes("png")
         img_b64 = base64.b64encode(img_bytes).decode()
 
-        response = _get_llm_vision().invoke([
-            HumanMessage(content=[
-                {
-                    "type": "image",
-                    "source": {
-                        "type": "base64",
-                        "media_type": "image/png",
-                        "data": img_b64,
-                    },
-                },
-                {
-                    "type": "text",
-                    "text": (
-                        "Extrae todo el texto de esta página de política interna. "
-                        "Preserva la estructura de tablas usando formato markdown. "
-                        "No omitas ningún contenido."
-                    ),
-                },
-            ])
-        ])
+        response = _ocr_page(img_b64, page_num + 1)
 
         page_text = f"[Página {page_num + 1} — escaneada]\n{message_text(response)}"
         full_text_parts.append(page_text)
