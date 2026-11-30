@@ -53,7 +53,7 @@ build-backend = "setuptools.build_meta"
 # Declaring the build-system makes the project installable, so `uv sync` installs it in
 # editable mode and `from graph.nodes import ...` resolves from anywhere (tests, scripts, Docker).
 [tool.setuptools]
-py-modules = ["config", "retriever", "cache_invalidation", "db", "document_store"]
+py-modules = ["config", "retriever", "cache_invalidation", "db", "document_store", "prompts"]
 
 [tool.setuptools.packages.find]
 include = ["graph*", "tools*", "observability*", "evals*", "scripts*", "api*"]

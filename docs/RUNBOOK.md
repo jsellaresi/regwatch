@@ -17,7 +17,7 @@ References: architecture decisions in [`docs/`](README.md).
   - `ANTHROPIC_API_KEY` — analysis + Vision (required).
   - `OPENAI_API_KEY` — embeddings + judge (required).
   - `REGWATCH_API_KEY` — any secret you choose; the API refuses to start without it (required).
-  - `LANGFUSE_PUBLIC_KEY` / `LANGFUSE_SECRET_KEY` / `LANGFUSE_HOST` — observability and prompts (required).
+  - `LANGFUSE_PUBLIC_KEY` / `LANGFUSE_SECRET_KEY` / `LANGFUSE_HOST` — observability and prompt versioning (optional; without the keys the bundled `prompts.py` prompt is used). The eval gate and `register_prompts` do require them.
   - `COHERE_API_KEY` — reranking (optional; without it the local BGE reranker is used).
   - `JIRA_API_TOKEN` — ticket creation (optional for testing; see "no-JIRA mode" below).
 - The 5 regulatory PDFs are already in [`data/`](../data/) (GDPR, MiFID II, 4/5/6 AMLD).
@@ -304,7 +304,7 @@ Before signing off on a deployment, verify:
 
 - [ ] `docker compose up` starts the 3 services (`db` reports *healthy*).
 - [ ] The corpus is loaded (§3.1: `count(*) > 0` and the HNSW index exists).
-- [ ] The prompt is registered in LangFuse (`label=production`).
+- [ ] With Langfuse: the prompt is registered (`label=production`); without it the report shows `prompt_version: "local"`.
 - [ ] C1, C2, C3, C16, C17, C18, C19 verified via curl.
 - [ ] C13/C14/C15 (HITL) verified with `/resume`.
 - [ ] C21 emits per-node events; the UI renders them.

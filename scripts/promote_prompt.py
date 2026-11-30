@@ -27,6 +27,7 @@ def main():
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     config.validate_required()
+    config.require_langfuse()
     parser = argparse.ArgumentParser()
     parser.add_argument("--from", dest="from_label")
     parser.add_argument("--to", dest="to_label")

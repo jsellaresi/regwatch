@@ -11,20 +11,21 @@ Use only synthetic documents — do not upload real policies or personal data to
 ```bash
 git clone https://github.com/jsellaresi/regwatch.git
 cd regwatch
-cp .env.example .env          # fill in ANTHROPIC_API_KEY, OPENAI_API_KEY, LANGFUSE_*, REGWATCH_API_KEY, ...
+cp .env.example .env          # fill in ANTHROPIC_API_KEY, OPENAI_API_KEY, REGWATCH_API_KEY (LANGFUSE_* is optional)
 
 docker compose up -d --build
 
-# Seed the RAG corpus and register the prompt (first time only)
+# Seed the RAG corpus (first time only)
 docker compose exec api python -m scripts.ingest_regulations
-docker compose exec api python -m scripts.register_prompts
+# Only with Langfuse configured: register the analyzer prompt there
+# docker compose exec api python -m scripts.register_prompts
 
 # Generate the synthetic test policies and copy them to ./fixtures
 docker compose exec api python -m scripts.make_fixtures --out /tmp/fixtures
 docker compose cp api:/tmp/fixtures ./fixtures
 ```
 
-Prerequisites: Docker with Compose v2, an Anthropic and an OpenAI API key, and a [Langfuse](https://langfuse.com) project (the free cloud tier works). `REGWATCH_API_KEY` is any secret you choose: the API refuses to start without it and the UI asks for it on load. Without `COHERE_API_KEY` the first analysis downloads a local reranker (about 2 GB) into the `hf_cache` volume, so it is slow once.
+Prerequisites: Docker with Compose v2, an Anthropic and an OpenAI API key. [Langfuse](https://langfuse.com) is optional: without it the analyzer uses the prompt bundled in `prompts.py` (reported as `prompt_version: "local"`) and nothing is traced; with it, the prompt is versioned there and the eval gate can promote it. `REGWATCH_API_KEY` is any secret you choose: the API refuses to start without it and the UI asks for it on load. Without `COHERE_API_KEY` the first analysis downloads a local reranker (about 2 GB) into the `hf_cache` volume, so it is slow once.
 
 Open the UI, upload `fixtures/policy_retencion.pdf` and follow the pipeline.
 
@@ -90,6 +91,7 @@ The UI shows these as 13 steps (Cache, Extracción, Guardrail entrada, Retrieval
 ```
 regwatch/
 ├── config.py                    # env vars, LangFuse client, LLM cache
+├── prompts.py                   # analyzer system prompt (Langfuse registration and local fallback)
 ├── retriever.py                 # hybrid pgvector + BM25 singleton
 ├── document_store.py            # transient in-memory PDF bytes keyed by sha256
 │
@@ -181,8 +183,8 @@ regwatch/
 |---|---|---|
 | `ANTHROPIC_API_KEY` | ✅ | Analysis + Vision |
 | `OPENAI_API_KEY` | ✅ | Embeddings + Judge |
-| `LANGFUSE_PUBLIC_KEY` | ✅ | Observability |
-| `LANGFUSE_SECRET_KEY` | ✅ | Observability |
+| `LANGFUSE_PUBLIC_KEY` | ❌ | Observability and prompt versioning (needs both keys; the prompt falls back to `prompts.py`) |
+| `LANGFUSE_SECRET_KEY` | ❌ | Same as above |
 | `LANGFUSE_HOST` | ❌ | LangFuse endpoint (default `https://cloud.langfuse.com`) |
 | `DATABASE_URL` | ✅ | PostgreSQL connection string |
 | `REGWATCH_API_KEY` | ✅ | Key every API request must send in `X-API-Key` (the UI asks for it on load); the API refuses to start without it |
