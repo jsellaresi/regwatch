@@ -4,11 +4,6 @@ from langchain_core.documents import Document
 from graph.state import RegWatchState
 from config import COHERE_API_KEY, MODEL_RERANK_COHERE, MODEL_RERANK_LOCAL
 
-try:
-    from cohere.errors.unauthorized_error import UnauthorizedError as _CohereUnauthorized
-except ImportError:
-    _CohereUnauthorized = Exception
-
 logger = logging.getLogger(__name__)
 
 TOP_N = 8  # keep REG_CONTEXT_CHARS (config.py) large enough for TOP_N chunks
@@ -58,8 +53,8 @@ def rerank(state: RegWatchState) -> dict:
         try:
             top_docs = _get_cohere().compress_documents(documents=docs, query=query)
             top = [d.metadata | {"content": d.page_content} for d in top_docs]
-        except _CohereUnauthorized:
-            logger.warning("rerank: Cohere key inválida, usando cross-encoder local como fallback")
+        except Exception as e:
+            logger.warning("rerank: Cohere falló (%s), usando cross-encoder local como fallback", type(e).__name__)
             scores = _get_local_ce().predict([(query, r["content"]) for r in regs])
             ranked = sorted(zip(scores, regs), key=lambda x: x[0], reverse=True)
             top = [r for _, r in ranked[:TOP_N]]

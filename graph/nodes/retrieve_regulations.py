@@ -2,6 +2,7 @@ import logging
 
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from retriever import get_hybrid_retriever
+from graph.errors import PipelineError
 from graph.state import RegWatchState
 
 logger = logging.getLogger(__name__)
@@ -52,10 +53,16 @@ def _dedup(docs: list) -> list:
 
 def retrieve_regulations(state: RegWatchState) -> dict:
     queries = _split_into_queries(state["extracted_text"])
-    retriever = get_hybrid_retriever()
     all_docs = []
-    for query in queries:
-        all_docs.extend(retriever.invoke(query))
+    try:
+        retriever = get_hybrid_retriever()
+        for query in queries:
+            all_docs.extend(retriever.invoke(query))
+    except Exception as e:
+        raise PipelineError(
+            f"No se pudo consultar la base de regulaciones ({type(e).__name__}); "
+            "comprueba que la base de datos esté disponible y el corpus ingestado."
+        ) from e
     docs = _dedup(all_docs)
     logger.info(
         "retrieve_regulations: %d quer%s -> %d docs after dedup (%d raw)",
