@@ -4,8 +4,8 @@ version = "0.1.0"
 description = "RegWatch — Intelligent Compliance Analysis Platform"
 requires-python = ">=3.12"
 dependencies = [
-    "langchain",
     "langchain-classic",
+    "langchain-core",
     "langgraph",
     "langgraph-checkpoint-postgres",
     "langchain-anthropic",
@@ -36,6 +36,8 @@ dependencies = [
 dev = [
     "pytest",
     "ruff",
+    "httpx",
+    "pyyaml",
 ]
 
 # Optional console commands: `uv run regwatch-ingest`, etc.
@@ -55,6 +57,10 @@ py-modules = ["config", "retriever", "cache_invalidation", "db", "document_store
 
 [tool.setuptools.packages.find]
 include = ["graph*", "tools*", "observability*", "evals*", "scripts*", "api*"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 120
 
 [tool.pytest.ini_options]
 testpaths = ["tests", "evals"]
