@@ -32,7 +32,9 @@ Open the UI, upload `fixtures/policy_retencion.pdf` and follow the pipeline.
 |---|---|
 | Frontend (UI) | http://localhost:5173 |
 | API (Swagger) | http://localhost:8000/docs |
-| PostgreSQL | localhost:5432 (`regwatch` / `regwatch`) |
+| PostgreSQL | localhost:5432 (`regwatch` / `POSTGRES_PASSWORD`, default `regwatch`) |
+
+All ports are bound to `127.0.0.1`, so the stack is not reachable from other machines.
 
 For full setup instructions, local development without Docker, and how to test all pipeline paths → **[RUNBOOK.md](docs/RUNBOOK.md)**
 
