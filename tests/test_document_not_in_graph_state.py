@@ -53,6 +53,7 @@ def test_multimodal_extract_reads_bytes_from_store_and_returns_no_images(monkeyp
         return [_FakePage("Política de retención de datos")]
 
     monkeypatch.setattr(mx.fitz, "open", fake_open)
+    monkeypatch.setattr(mx, "langfuse_configured", lambda: True)
     monkeypatch.setattr(mx, "get_langfuse", lambda: types.SimpleNamespace(get_trace_url=lambda: "http://trace"))
 
     out = mx.multimodal_extract({"doc_hash": doc_hash, "document_name": "p.pdf"})
@@ -60,3 +61,19 @@ def test_multimodal_extract_reads_bytes_from_store_and_returns_no_images(monkeyp
     assert seen["stream"] == b"pdf bytes"
     assert set(out) == {"extracted_text", "trace_url"}
     assert "Política de retención" in out["extracted_text"]
+
+
+def test_multimodal_extract_survives_a_failing_langfuse(monkeypatch):
+    def boom():
+        raise RuntimeError("Unauthorized")
+
+    monkeypatch.setattr(mx, "langfuse_configured", lambda: True)
+    monkeypatch.setattr(mx, "langfuse_configured", lambda: True)
+    monkeypatch.setattr(mx, "get_langfuse", boom)
+    assert mx._trace_url() == ""
+
+
+def test_trace_url_is_skipped_when_langfuse_is_not_configured(monkeypatch):
+    monkeypatch.setattr(mx, "langfuse_configured", lambda: False)
+    monkeypatch.setattr(mx, "get_langfuse", lambda: (_ for _ in ()).throw(AssertionError("must not be called")))
+    assert mx._trace_url() == ""
