@@ -77,6 +77,7 @@ function sendChat() {
             <span v-for="t in report.jira_ticket_ids" :key="t" class="rw-ticket-chip">{{ t }}</span>
           </template>
           <span v-else class="rw-no-tickets">—</span>
+          <span v-if="report.jira_failed" class="rw-ticket-failed">{{ report.jira_failed }} no se pudieron crear (revisa los logs de la API)</span>
         </div>
       </div>
       <a
@@ -252,6 +253,7 @@ function sendChat() {
 
 .rw-tickets      { display: flex; gap: 6px; flex-wrap: wrap; }
 .rw-no-tickets   { color: var(--text-secondary); font-size: 13px; }
+.rw-ticket-failed { color: #e5484d; font-size: 13px; }
 
 .rw-ticket-chip {
   display: inline-block;
