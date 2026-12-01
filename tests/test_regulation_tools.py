@@ -46,6 +46,13 @@ def test_non_200_response_is_a_distinct_error_not_a_false_negative(monkeypatch):
     assert "No se encontraron enmiendas" not in result
 
 
+def test_waf_challenge_202_is_reported_as_an_error(monkeypatch):
+    monkeypatch.setattr(regulation_tools.requests, "get", lambda *a, **k: FakeResponse(status_code=202))
+    result = get_regulation_amendments.invoke({"regulation_id": "32016R0679", "since_date": "2024-01-01"})
+    assert result.startswith("[ERROR]")
+    assert "202" in result
+
+
 def test_network_exception_is_a_distinct_error_not_swallowed(monkeypatch):
     def _raise(*a, **k):
         raise requests.ConnectionError("EUR-Lex unreachable")
