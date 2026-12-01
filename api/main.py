@@ -184,7 +184,8 @@ async def get_state(thread_id: str):
     try:
         state = await get_graph().aget_state(run_config)
     except Exception:
-        return None
+        logger.exception("get_state: checkpoint read failed thread_id=%s", thread_id)
+        return JSONResponse(status_code=503, content={"status": "error", "error": "No se pudo leer el estado del análisis; inténtalo de nuevo."})
     if not state or not state.values:
         return None  # thread never started
     if state.values.get("final_report"):
