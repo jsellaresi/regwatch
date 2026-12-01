@@ -42,12 +42,7 @@ def get_regulation_amendments(regulation_id: str, since_date: str) -> str:
         )
     logger.info("EUR-Lex: GET amendments for %s since %s → status %d", regulation_id, since_date, response.status_code)
     if response.status_code != 200:
-        # This endpoint (rest/document/{id}/amendments) doesn't exist on EUR-Lex
-        # today (EUR-Lex exposes SPARQL/Cellar, not this REST shape) — it always
-        # 404s. Surface that as a distinct failure rather than a false "no
-        # amendments found", so the analyzer doesn't treat a broken lookup as a
-        # verified negative. Replacing this with the real SPARQL/Cellar query is
-        # a larger follow-up, not part of this fix.
+        # EUR-Lex answers automated clients with 202 + an AWS WAF challenge (any path); report a failure, never "no amendments".
         logger.error("EUR-Lex: amendments lookup failed for %s: status %d", regulation_id, response.status_code)
         return (
             f"[ERROR] No se pudo consultar enmiendas para {regulation_id}: "
