@@ -54,6 +54,17 @@ def test_create_tickets_stores_only_real_keys_not_error_messages(monkeypatch):
     assert ct.create_tickets(state) == {"jira_ticket_ids": ["COMPL-1"]}
 
 
+def test_create_tickets_puts_keys_and_failures_in_the_final_report(monkeypatch):
+    results = iter(["Ticket creado: COMPL-1", "Error creando ticket: boom"])
+    monkeypatch.setattr(ct, "JIRA_ENABLED", True)
+    monkeypatch.setattr(ct, "create_jira_ticket", types.SimpleNamespace(invoke=lambda payload: next(results)))
+    gaps = [_gap("GDPR Art. 17", "a"), _gap("MiFID II Art. 23", "b")]
+    state = {"gap_report": {"gaps": gaps}, "memory_diff": {"new": [gap_key(g) for g in gaps]},
+             "final_report": {"status": "completed"}}
+    report = ct.create_tickets(state)["final_report"]
+    assert report == {"status": "completed", "jira_ticket_ids": ["COMPL-1"], "jira_failed": 1}
+
+
 def test_graph_has_no_unreachable_judge_to_format_report_edge():
     graph = create_regwatch_graph(MemorySaver()).get_graph()
     assert not any(e.source == "agent_judge" and e.target == "format_report" for e in graph.edges)

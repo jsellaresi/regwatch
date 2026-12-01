@@ -34,6 +34,7 @@ def create_tickets(state: RegWatchState) -> dict:
         logger.info("create_tickets: JIRA_ENABLED=false, skipping")
         return {"jira_ticket_ids": []}
     ticket_ids = []
+    failed = 0
     gaps = state["gap_report"].get("gaps", [])
     eligible = select_eligible_gaps(gaps, state.get("memory_diff", {}))
     logger.info("create_tickets: %d eligible gaps (HIGH/MEDIUM, new since last analysis) out of %d total",
@@ -47,7 +48,11 @@ def create_tickets(state: RegWatchState) -> dict:
         ticket_key = extract_ticket_key(result)
         if ticket_key is None:
             logger.error("create_tickets: JIRA error for [%s]: %s", gap["regulation_ref"], result)
+            failed += 1
         else:
             logger.info("create_tickets: %s for [%s]", ticket_key, gap["regulation_ref"])
             ticket_ids.append(ticket_key)
-    return {"jira_ticket_ids": ticket_ids}
+    update = {"jira_ticket_ids": ticket_ids}
+    if state.get("final_report"):
+        update["final_report"] = {**state["final_report"], "jira_ticket_ids": ticket_ids, "jira_failed": failed}
+    return update
