@@ -5,7 +5,7 @@ from langchain_anthropic import ChatAnthropic
 from config import MODEL_VISION
 from langchain_core.messages import HumanMessage
 from langfuse import observe
-from config import get_langfuse
+from config import get_langfuse, langfuse_configured
 from graph.errors import PipelineError
 from graph.llm_text import message_text
 from graph.state import RegWatchState
@@ -44,9 +44,19 @@ def _ocr_page(img_b64: str, page_number: int):
         ) from e
 
 
+def _trace_url() -> str:
+    if not langfuse_configured():
+        return ""
+    try:
+        return get_langfuse().get_trace_url() or ""
+    except Exception as e:
+        logger.warning("Langfuse trace URL unavailable (%s); continuing without it", type(e).__name__)
+        return ""
+
+
 @observe(name="multimodal_extract")
 def multimodal_extract(state: RegWatchState) -> dict:
-    trace_url = get_langfuse().get_trace_url() or ""
+    trace_url = _trace_url()
     try:
         doc = fitz.open(stream=document_store.get(state["doc_hash"]), filetype="pdf")
     except LookupError:

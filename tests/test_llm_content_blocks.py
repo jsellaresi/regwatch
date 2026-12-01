@@ -53,6 +53,7 @@ def test_a_scanned_page_is_stored_as_the_extracted_text_not_as_the_block_list(mo
     transcription = "3. Retención de datos: La empresa conserva todos los registros de clientes de forma indefinida."
     vision = SimpleNamespace(invoke=lambda messages: _reply([{"type": "text", "text": transcription}]))
     monkeypatch.setattr(mx, "_get_llm_vision", lambda: vision)
+    monkeypatch.setattr(mx, "langfuse_configured", lambda: True)
     monkeypatch.setattr(mx, "get_langfuse", lambda: SimpleNamespace(get_trace_url=lambda: ""))
 
     text = mx.multimodal_extract({"doc_hash": doc_hash, "document_name": "policy_escaneada.pdf"})["extracted_text"]
