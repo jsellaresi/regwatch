@@ -114,19 +114,19 @@ def output_guardrail(state: RegWatchState) -> dict:
     report = state.get("gap_report", {})
     gaps = report.get("gaps", [])
 
-    for gap in gaps:
-        ref = gap.get("regulation_ref", "")
-        if not VALID_CITATION_RE.match(ref):
-            attempt = state.get("output_guardrail_attempt", 0) + 1
-            logger.warning("output_guardrail: invalid citation '%s' (attempt %d)", ref, attempt)
-            return {
-                "guardrail_passed": False,
-                "guardrail_reason": f"Cita inválida: '{ref}'. Formato esperado: 'GDPR Art. 17(1)'",
-                "output_guardrail_attempt": attempt,
-            }
+    invalid = [ref for ref in (g.get("regulation_ref", "") for g in gaps) if not VALID_CITATION_RE.match(ref)]
+    if invalid:
+        attempt = state.get("output_guardrail_attempt", 0) + 1
+        logger.warning("output_guardrail: %d invalid citations %s (attempt %d)", len(invalid), invalid, attempt)
+        listed = ", ".join(f"'{ref}'" for ref in invalid)
+        return {
+            "guardrail_passed": False,
+            "guardrail_reason": f"Citas inválidas: {listed}. Formato esperado: 'GDPR Art. 17(1)'",
+            "output_guardrail_attempt": attempt,
+        }
 
     logger.info("output_guardrail: PASSED — %d gaps validated", len(gaps))
-    return {"guardrail_passed": True, "guardrail_reason": ""}
+    return {"guardrail_passed": True, "guardrail_reason": "", "output_guardrail_attempt": 0}
 
 
 def route_after_input_guardrail(state: RegWatchState) -> list[str] | str:
