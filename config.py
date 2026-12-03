@@ -28,6 +28,10 @@ def langfuse_configured() -> bool:
     return all(k and not k.endswith("...") for k in keys)
 
 
+if not langfuse_configured():
+    os.environ.setdefault("LANGFUSE_TRACING_ENABLED", "false")  # else the SDK exports spans with empty credentials (401 per request)
+
+
 def require_langfuse() -> None:
     if not langfuse_configured():
         raise RuntimeError("Faltan LANGFUSE_PUBLIC_KEY y LANGFUSE_SECRET_KEY (revisa tu .env)")
