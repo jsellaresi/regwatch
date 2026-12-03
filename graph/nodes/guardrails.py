@@ -15,7 +15,7 @@ _llm_guard = None
 def _get_llm_guard():
     global _llm_guard
     if _llm_guard is None:
-        _llm_guard = ChatAnthropic(model=MODEL_GUARDRAIL, max_tokens=256)
+        _llm_guard = ChatAnthropic(model=MODEL_GUARDRAIL, max_tokens=256, thinking={"type": "disabled"})  # thinking would eat the 256 tokens and leave no verdict
     return _llm_guard
 
 
