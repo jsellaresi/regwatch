@@ -16,8 +16,11 @@ dilutes the model's attention.
 
 ## Decision
 
-Add a `rerank` node with a **cross-encoder** that reorders the hybrid result and keeps the **top-8**
-(`TOP_N`). The pattern is: **retrieve k=20 (hybrid) → rerank → top-8 to the analyser**.
+Add a `rerank` node with a **cross-encoder** that reorders the hybrid result and keeps the **top-10**
+(`TOP_N`), at most one chunk per (regulation, article). The pattern is: **retrieve k=20 (hybrid) → rerank → top-10 to the analyser**.
+
+The per-article cap exists because a long article split into several chunks could fill many slots and push out the
+chunk of another article the policy breaches (measured: the Art. 33 chunk ranked 13th of 20 and was cut at 8).
 
 Chunks that belong to no article (recitals, annexes) are left out before reranking: they cannot ground a
 "Reg Art. N" citation, yet scored high enough to take slots from the articles themselves. Chunks without the
@@ -31,7 +34,7 @@ Chunks that belong to no article (recitals, annexes) are left out before reranki
 
 **Positive**
 - Directly raises `legal_accuracy`: the correct article ends up at the top.
-- **Net LLM cost goes down:** 8 chunks are passed instead of 10–20 → fewer input tokens to the analyser,
+- **Net LLM cost goes down:** 10 chunks are passed instead of 10–20 (and never several from one article) → fewer input tokens to the analyser,
   which is the most expensive call in the pipeline.
 - Retrieving broadly (k=20) and refining avoids the dilemma "small k loses recall / large k adds noise".
 
@@ -45,7 +48,7 @@ Chunks that belong to no article (recitals, annexes) are left out before reranki
 - **No reranking (use the top of the hybrid result):** rejected; lower precision in a domain where a wrong
   article is a serious error.
 - **Raise k and pass everything to the LLM:** rejected; more cost and latency and a worse signal-to-noise
-  ratio than rerank + top-8.
+  ratio than rerank + top-10.
 - **LLM-based reranking (listwise via prompt):** rejected because of cost and latency compared with a
   specialised cross-encoder.
 

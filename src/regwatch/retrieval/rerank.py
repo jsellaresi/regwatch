@@ -7,7 +7,8 @@ from regwatch.platform.config import COHERE_API_KEY, MODEL_RERANK_COHERE, MODEL_
 
 logger = logging.getLogger(__name__)
 
-TOP_N = 8  # keep REG_CONTEXT_CHARS (config.py) large enough for TOP_N chunks
+TOP_N = 10  # keep REG_CONTEXT_CHARS (config.py) large enough for TOP_N chunks
+COHERE_POOL = 20  # Cohere scores the whole candidate pool; _select trims it to TOP_N
 
 _local_ce = None
 _cohere = None
@@ -32,7 +33,7 @@ def _get_cohere():
         from langchain_cohere import CohereRerank
 
         _cohere = CohereRerank(model=MODEL_RERANK_COHERE,
-                               top_n=TOP_N, cohere_api_key=COHERE_API_KEY)
+                               top_n=COHERE_POOL, cohere_api_key=COHERE_API_KEY)
     return _cohere
 
 
@@ -45,6 +46,23 @@ def _citable(regs: list[dict]) -> list[dict]:
     return citable or regs
 
 
+def _select(ranked: list[dict]) -> list[dict]:
+    """Best-first top-N keeping one chunk per (regulation, article), so a long article
+    cannot fill several slots; chunks without the `articles` tag are never capped."""
+    seen, top = set(), []
+    for r in ranked:
+        arts = r.get("articles")
+        key = (r.get("regulation"), tuple(arts)) if arts else None
+        if key is not None:
+            if key in seen:
+                continue
+            seen.add(key)
+        top.append(r)
+        if len(top) == TOP_N:
+            break
+    return top
+
+
 def rerank(state: RegWatchState) -> dict:
     query = state["extracted_text"][:MAX_QUERY_CHARS]
     regs = _citable(state["retrieved_regulations"])
@@ -53,16 +71,16 @@ def rerank(state: RegWatchState) -> dict:
         docs = [Document(page_content=r["content"], metadata=r) for r in regs]
         try:
             top_docs = _get_cohere().compress_documents(documents=docs, query=query)
-            top = [d.metadata | {"content": d.page_content} for d in top_docs]
+            top = _select([d.metadata | {"content": d.page_content} for d in top_docs])
         except Exception as e:
             logger.warning("rerank: Cohere falló (%s), usando cross-encoder local como fallback", type(e).__name__)
             scores = _get_local_ce().predict([(query, r["content"]) for r in regs])
             ranked = sorted(zip(scores, regs), key=lambda x: x[0], reverse=True)
-            top = [r for _, r in ranked[:TOP_N]]
+            top = _select([r for _, r in ranked])
     else:
         scores = _get_local_ce().predict([(query, r["content"]) for r in regs])
         ranked = sorted(zip(scores, regs), key=lambda x: x[0], reverse=True)
-        top = [r for _, r in ranked[:TOP_N]]
+        top = _select([r for _, r in ranked])
 
     logger.info("rerank: %d → %d docs", len(regs), len(top))
     return {"retrieved_regulations": top}

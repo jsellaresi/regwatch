@@ -152,7 +152,7 @@ These are **all** the paths to test:
 | C17 | **Tickets — no gaps** | Compliant policy (no gaps) | No tickets; empty list |
 | C18 | **Memory — first submission** | First time for a `policy_id` | `memory_diff`: resolved/open=[], new=current gaps |
 | C19 | **Memory — corrected resubmission** | Resubmit v2 with a fixed gap | `resolved` contains the fixed gap |
-| C20 | **Reranking — Cohere vs local** | With/without `COHERE_API_KEY` | Same top-8; different reranker path |
+| C20 | **Reranking — Cohere vs local** | With/without `COHERE_API_KEY` | Same top-10; different reranker path |
 | C21 | **SSE streaming** | UI or `POST /analyze/stream` | `node` events per node + final `done` |
 | C22 | **Follow-up chat** | `POST /chat` after a report | Response using the report + session buffer |
 
