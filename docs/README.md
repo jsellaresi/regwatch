@@ -26,6 +26,7 @@ rejected alternatives. Format based on [MADR](https://adr.github.io/madr/).
 | [0012](ADR-0012-tools-pattern.md) | Tools pattern: gather with an LLM vs act deterministically | Accepted |
 | [0013](ADR-0013-episodic-memory.md) | Episodic memory only (not conversational) | Accepted |
 | [0014](ADR-0014-multimodal-vision.md) | Multimodal extraction with Claude Vision | Accepted |
+| [0015](ADR-0015-capability-based-structure.md) | Package structure by product capability | Accepted |
 
 ## Conventions
 
