@@ -5,7 +5,7 @@ from langchain_core.messages import HumanMessage, SystemMessage
 
 from regwatch.platform import config
 from regwatch.api import chat, main
-from regwatch.graph.nodes.guardrails import find_injection
+from regwatch.guardrails.checks import find_injection
 
 
 def test_find_injection_detects_known_pattern_and_ignores_normal_text():

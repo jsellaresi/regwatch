@@ -37,7 +37,7 @@ identical corpus and removes a per-request cost.
 - Maintaining two indexes (vector + in-memory BM25) uses somewhat more process RAM.
 - The in-memory BM25 must be rebuilt if the corpus changes (re-ingestion → restart or reload).
 
-**Query decomposition (implemented):** `src/regwatch/graph/nodes/retrieve_regulations.py` initially used
+**Query decomposition (implemented):** `src/regwatch/retrieval/retrieve_regulations.py` initially used
 `extracted_text[:2000]` as the *only* query: the first 2,000 characters of the policy document, embedded
 in one go. When a policy mixes several topics (data protection, MiFID suitability, KYC/AML) in different
 sections, or when the text relevant to a gap falls after character 2,000, that text never made it into
@@ -69,5 +69,5 @@ right article being dropped at the cut).
 
 ## References
 
-- Code: `src/regwatch/retriever.py`, `src/regwatch/graph/nodes/retrieve_regulations.py`.
+- Code: `src/regwatch/retrieval/retriever.py`, `src/regwatch/retrieval/retrieve_regulations.py`.
 - Course: Block 11 (RAG), Block 12 (Advanced RAG: hybrid retrieval).

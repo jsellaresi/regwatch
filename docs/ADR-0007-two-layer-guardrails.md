@@ -52,5 +52,5 @@ retrying further it **escalates to human review** ([ADR-0011](ADR-0011-human-in-
 
 ## References
 
-- Code: `src/regwatch/graph/nodes/guardrails.py`.
+- Code: `src/regwatch/guardrails/checks.py`.
 - Course: Block 2 (prompt safety), Block 6 (conditional edges).

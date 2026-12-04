@@ -97,7 +97,7 @@ The HNSW vector index is created automatically at the end of every ingestion.
 
 ## 4. Register the analysis prompt (optional, once)
 
-Skip this step if you did not configure Langfuse: the analyzer then uses the prompt bundled in `src/regwatch/prompts.py` and the report shows `prompt_version: "local"`.
+Skip this step if you did not configure Langfuse: the analyzer then uses the prompt bundled in `src/regwatch/analysis/prompts.py` and the report shows `prompt_version: "local"`.
 
 ```bash
 docker compose exec api python -m scripts.register_prompts

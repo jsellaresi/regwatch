@@ -48,5 +48,5 @@ Separate tools by intent:
 
 ## References
 
-- Code: `src/regwatch/tools/regulation_tools.py`, `src/regwatch/graph/nodes/enrich_agent.py`.
+- Code: `src/regwatch/retrieval/regulation_tools.py`, `src/regwatch/retrieval/enrich_agent.py`.
 - Course: Block 4 (LangChain tools), Block 6 (ToolNode + agentic loop).

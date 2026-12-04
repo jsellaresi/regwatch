@@ -3,7 +3,7 @@ import logging
 from langfuse.api import NotFoundError
 
 from regwatch.platform.config import get_langfuse
-from regwatch.prompts import ANALYZER_PROMPT
+from regwatch.analysis.prompts import ANALYZER_PROMPT
 
 logger = logging.getLogger(__name__)
 

@@ -11,7 +11,7 @@ import psycopg
 import pytest
 from langchain_core.documents import Document
 
-from regwatch import retriever
+from regwatch.retrieval import retriever
 from evals.retrieval_eval import evaluate_retrieval
 from regwatch.ingestion import loader as ing
 

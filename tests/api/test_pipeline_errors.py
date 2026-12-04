@@ -11,10 +11,10 @@ from regwatch.api import main
 from regwatch.shared.errors import PipelineError
 
 extract_mod = importlib.import_module("regwatch.document_intake.extraction")
-guard_mod = importlib.import_module("regwatch.graph.nodes.guardrails")
-judge_mod = importlib.import_module("regwatch.graph.nodes.agent_judge")
-retrieve_mod = importlib.import_module("regwatch.graph.nodes.retrieve_regulations")
-rerank_mod = importlib.import_module("regwatch.graph.nodes.rerank")
+guard_mod = importlib.import_module("regwatch.guardrails.checks")
+judge_mod = importlib.import_module("regwatch.analysis.agent_judge")
+retrieve_mod = importlib.import_module("regwatch.retrieval.retrieve_regulations")
+rerank_mod = importlib.import_module("regwatch.retrieval.rerank")
 
 
 class _Boom:
