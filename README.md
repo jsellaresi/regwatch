@@ -102,9 +102,9 @@ regwatch/
 │   ├── memory/                  # episodes.py: episodic gap tracking and diff
 │   ├── caching/                 # cache.py (check_cache / write_cache), invalidation.py
 │   │
-│   ├── graph/                   # LangGraph wiring
+│   ├── pipeline/                # LangGraph wiring
 │   │   ├── builder.py           # StateGraph + get_graph() singleton
-│   │   └── nodes/__init__.py    # the nodes, gathered from the capabilities
+│   │   └── nodes.py             # the nodes, gathered from the capabilities' public APIs
 │   │
 │   ├── api/
 │   │   ├── main.py              # FastAPI: /analyze, /analyze/stream (SSE), /resume, /state/{thread_id}, /chat, /ingest
@@ -210,7 +210,7 @@ Four layers, from cheapest to most realistic:
 | Layer | What it checks | Needs |
 |---|---|---|
 | Unit tests (`tests/`) | Regexes, routing functions, SQL strings, config, security helpers | nothing |
-| Graph wiring (`tests/graph/test_graph_wiring.py`) | The real compiled graph with scripted fakes for LLMs, DB and Langfuse: retries, escalation to human review, blocking, cache short-circuit, PII redaction reaching the prompt | nothing |
+| Graph wiring (`tests/pipeline/test_graph_wiring.py`) | The real compiled graph with scripted fakes for LLMs, DB and Langfuse: retries, escalation to human review, blocking, cache short-circuit, PII redaction reaching the prompt | nothing |
 | Live Postgres (`tests/scripts/test_live_postgres.py`, `tests/evals/test_live_retrieval.py`) | Re-ingestion, HNSW index and the hybrid retriever against a real pgvector database, with fake embeddings | `REGWATCH_TEST_DATABASE_URL` pointing at a disposable database whose name contains `test` (skipped otherwise; the health-check workflow provides one) |
 | Eval gate (`evals/`) | Analyzer precision/recall and retrieval hit rate with real models | API keys, the ingested corpus |
 

@@ -11,7 +11,7 @@ from langgraph.types import Command
 from langchain_openai import ChatOpenAI
 from regwatch.platform import config
 from regwatch.platform.config import MODEL_CHAT
-from regwatch.graph import get_graph, init_graph
+from regwatch.pipeline import get_graph, init_graph
 from regwatch.shared.errors import PipelineError
 from regwatch.api.chat import build_chat_messages, validate_question
 from regwatch.review import extract_interrupt_payload

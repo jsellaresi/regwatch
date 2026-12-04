@@ -2,7 +2,7 @@ import logging
 from langgraph.graph import StateGraph, START, END
 from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
 from regwatch.shared.state import RegWatchState
-from regwatch.graph.nodes import (
+from regwatch.pipeline.nodes import (
     check_cache, write_cache, route_after_cache,
     multimodal_extract,
     input_guardrail, output_guardrail,

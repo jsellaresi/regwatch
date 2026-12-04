@@ -1,7 +1,7 @@
 """Regression test for the import-time-side-effects fix.
 
-Before this fix, `import graph` (transitively, via graph/__init__.py ->
-graph/nodes/__init__.py -> retriever.py) ran a live DB query and built a
+Before this fix, `import graph` (transitively, via pipeline/__init__.py ->
+pipeline/nodes.py -> retriever.py) ran a live DB query and built a
 PGVector store, `config.py` raised RuntimeError unless 5 env vars were set
 and built a live Langfuse client + SQLAlchemy engine, rerank.py downloaded a
 CrossEncoder model, and 5 node modules (guardrails, analyze_compliance,
@@ -72,7 +72,7 @@ def test_importing_graph_does_not_touch_the_database():
     # `import graph` path tried to actually connect (the original bug in
     # retriever.py), this would hang or raise a connection error.
     result = _run(
-        "import regwatch.graph; print('ok')",
+        "import regwatch.pipeline; print('ok')",
         env={
             "ANTHROPIC_API_KEY": "x",
             "OPENAI_API_KEY": "x",
@@ -89,6 +89,6 @@ def test_importing_graph_needs_no_env_vars_at_all():
     # 5 node-level LLM clients (guardrails, analyze_compliance, enrich_agent,
     # multimodal_extract, agent_judge) are now lazily constructed on first
     # real use instead of at import time, same as Langfuse/retriever/rerank.
-    result = _run("import regwatch.graph; print('ok')", env={})
+    result = _run("import regwatch.pipeline; print('ok')", env={})
     assert result.returncode == 0, result.stderr
     assert "ok" in result.stdout

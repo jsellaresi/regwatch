@@ -18,7 +18,7 @@ class GapReport(BaseModel):
 class JudgeSubScores(BaseModel):
     """What the LLM judge actually produces. overall_score/approved are
     deliberately NOT here — those are computed in Python (see
-    graph/nodes/agent_judge.py:compute_judge_verdict), not asked of the
+    analysis/agent_judge.py:compute_judge_verdict), not asked of the
     model: averaging three numbers and comparing to a threshold isn't a
     judgment call worth spending model reasoning (or trust) on."""
     legal_accuracy: int = Field(ge=0, le=10)

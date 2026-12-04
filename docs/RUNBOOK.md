@@ -128,7 +128,7 @@ curl -X POST http://localhost:8000/analyze \
 
 ## 4. Product path map
 
-The graph (see `src/regwatch/graph/builder.py`) has **conditional branches, loops and a human checkpoint**.
+The graph (see `src/regwatch/pipeline/builder.py`) has **conditional branches, loops and a human checkpoint**.
 These are **all** the paths to test:
 
 | # | Path | How it is triggered | Expected result |
@@ -268,10 +268,10 @@ Suggested structure in `tests/` to cover the §4 map deterministically (mocking 
 depend on external services):
 
 ```python
-# tests/graph/test_paths.py  (skeleton)
+# tests/pipeline/test_paths.py  (skeleton)
 from langgraph.checkpoint.memory import MemorySaver
 from regwatch.document_intake import store as document_store
-from regwatch.graph.builder import create_regwatch_graph
+from regwatch.pipeline.builder import create_regwatch_graph
 
 def build_test_graph(monkeypatch):
     # Mock LLMs, reranker and create_jira_ticket → deterministic paths

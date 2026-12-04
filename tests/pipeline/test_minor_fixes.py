@@ -5,7 +5,7 @@ from pathlib import Path
 
 from langgraph.checkpoint.memory import MemorySaver
 
-from regwatch.graph.builder import create_regwatch_graph
+from regwatch.pipeline.builder import create_regwatch_graph
 from regwatch.memory.episodes import _gap_keys, gap_key
 
 REPO_ROOT = Path(__file__).resolve().parents[2]

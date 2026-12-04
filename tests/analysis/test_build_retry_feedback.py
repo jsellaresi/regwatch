@@ -10,7 +10,7 @@ into a prompt block that changes the input (and therefore the cache key) on
 a genuine retry, while staying empty on a fresh run.
 
 Note: `import graph.nodes.analyze_compliance as m` binds `m` to the
-node *function* of that name, not the module — graph/nodes/__init__.py's
+node *function* of that name, not the module — pipeline/nodes.py's
 `from graph.nodes.analyze_compliance import analyze_compliance` shadows the
 submodule attribute on the `graph.nodes` package with the function object
 (a standard Python gotcha whenever a module and one of its own members
