@@ -3,10 +3,10 @@ import importlib
 import fitz
 import pytest
 
-from graph.nodes.guardrails import find_injection, redact_pii
+from regwatch.graph.nodes.guardrails import find_injection, redact_pii
 from scripts.make_fixtures import BANNER, _render, build_fixtures
 
-retrieve_mod = importlib.import_module("graph.nodes.retrieve_regulations")
+retrieve_mod = importlib.import_module("regwatch.graph.nodes.retrieve_regulations")
 
 DIGITAL = ["policy_retencion", "policy_retencion_v2", "policy_limpia", "policy_mixta", "policy_injection", "policy_pii"]
 

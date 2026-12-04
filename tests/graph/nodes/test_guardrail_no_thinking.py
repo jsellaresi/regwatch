@@ -1,6 +1,6 @@
 from langchain_core.messages import AIMessage
 
-import graph.nodes.guardrails as guardrails
+import regwatch.graph.nodes.guardrails as guardrails
 
 
 def test_guard_model_has_thinking_disabled(monkeypatch):

@@ -52,7 +52,7 @@ def _run(code: str, env: dict) -> subprocess.CompletedProcess:
 
 def test_config_import_does_not_require_database_or_langfuse():
     result = _run(
-        "import config; print(config.DATABASE_URL)",
+        "from regwatch import config; print(config.DATABASE_URL)",
         env={"ANTHROPIC_API_KEY": "x", "OPENAI_API_KEY": "x"},
     )
     assert result.returncode == 0, result.stderr
@@ -60,7 +60,7 @@ def test_config_import_does_not_require_database_or_langfuse():
 
 def test_config_validate_required_still_fails_fast_when_missing():
     result = _run(
-        "import config; config.validate_required()",
+        "from regwatch import config; config.validate_required()",
         env={"ANTHROPIC_API_KEY": "x", "OPENAI_API_KEY": "x"},
     )
     assert result.returncode != 0
@@ -72,7 +72,7 @@ def test_importing_graph_does_not_touch_the_database():
     # `import graph` path tried to actually connect (the original bug in
     # retriever.py), this would hang or raise a connection error.
     result = _run(
-        "import graph; print('ok')",
+        "import regwatch.graph; print('ok')",
         env={
             "ANTHROPIC_API_KEY": "x",
             "OPENAI_API_KEY": "x",
@@ -89,6 +89,6 @@ def test_importing_graph_needs_no_env_vars_at_all():
     # 5 node-level LLM clients (guardrails, analyze_compliance, enrich_agent,
     # multimodal_extract, agent_judge) are now lazily constructed on first
     # real use instead of at import time, same as Langfuse/retriever/rerank.
-    result = _run("import graph; print('ok')", env={})
+    result = _run("import regwatch.graph; print('ok')", env={})
     assert result.returncode == 0, result.stderr
     assert "ok" in result.stdout

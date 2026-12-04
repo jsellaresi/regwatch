@@ -1,11 +1,11 @@
 import logging
 import re
 from langchain_anthropic import ChatAnthropic
-from config import MODEL_GUARDRAIL
-from graph.errors import PipelineError
-from graph.llm_text import message_text
-from graph.schemas import VALID_CITATION_RE
-from graph.state import RegWatchState
+from regwatch.config import MODEL_GUARDRAIL
+from regwatch.graph.errors import PipelineError
+from regwatch.graph.llm_text import message_text
+from regwatch.graph.schemas import VALID_CITATION_RE
+from regwatch.graph.state import RegWatchState
 
 logger = logging.getLogger(__name__)
 

@@ -18,7 +18,7 @@ the real wired functions matters more than avoiding that cost.
 
 from types import SimpleNamespace
 
-from graph.nodes.retrieve_regulations import (
+from regwatch.graph.nodes.retrieve_regulations import (
     MAX_QUERY_CHARS, MAX_SECTIONS, MIN_SECTION_CHARS, _dedup, _split_into_queries,
 )
 

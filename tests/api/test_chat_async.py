@@ -4,8 +4,8 @@ from types import SimpleNamespace
 
 import httpx
 
-import config
-from api import main
+from regwatch import config
+from regwatch.api import main
 
 
 class _SlowAsyncLLM:

@@ -17,7 +17,7 @@ submodule attribute on the `graph.nodes` package with the function object
 share a name). Importing the specific name directly avoids it.
 """
 
-from graph.nodes.analyze_compliance import build_retry_feedback
+from regwatch.graph.nodes.analyze_compliance import build_retry_feedback
 
 
 def test_fresh_run_has_no_feedback():

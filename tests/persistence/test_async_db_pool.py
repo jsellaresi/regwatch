@@ -27,14 +27,13 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
 def test_db_module_provides_a_lazy_singleton_pool():
-    import db
-
+    from regwatch import db
     assert inspect.iscoroutinefunction(db.get_pool)
     assert db._pool is None  # not opened at import time
 
 
 def test_cache_functions_are_now_async():
-    from graph.nodes import cache
+    from regwatch.graph.nodes import cache
 
     assert inspect.iscoroutinefunction(cache.check_cache)
     assert inspect.iscoroutinefunction(cache.write_cache)
@@ -43,14 +42,14 @@ def test_cache_functions_are_now_async():
 
 
 def test_memory_functions_are_now_async():
-    from graph.nodes import memory
+    from regwatch.graph.nodes import memory
 
     assert inspect.iscoroutinefunction(memory.diff_with_memory)
     assert inspect.iscoroutinefunction(memory.store_episodic_memory)
 
 
 def test_format_report_awaits_diff_with_memory():
-    from graph.nodes.format_report import format_report
+    from regwatch.graph.nodes.format_report import format_report
 
     assert inspect.iscoroutinefunction(format_report)
     source = inspect.getsource(format_report)
@@ -58,7 +57,7 @@ def test_format_report_awaits_diff_with_memory():
 
 
 def test_no_bare_psycopg2_connect_remains_in_cache_or_memory():
-    for path in ("graph/nodes/cache.py", "graph/nodes/memory.py"):
+    for path in ("src/regwatch/graph/nodes/cache.py", "src/regwatch/graph/nodes/memory.py"):
         source = (REPO_ROOT / path).read_text(encoding="utf-8")
         assert "psycopg2" not in source, f"{path} still references psycopg2 directly"
         assert "get_pool" in source
@@ -66,9 +65,9 @@ def test_no_bare_psycopg2_connect_remains_in_cache_or_memory():
 
 def test_cache_and_memory_and_builder_all_share_the_same_pool_getter():
     # The whole point of db.py: one pool, not one per module.
-    for path in ("graph/nodes/cache.py", "graph/nodes/memory.py", "graph/builder.py"):
+    for path in ("src/regwatch/graph/nodes/cache.py", "src/regwatch/graph/nodes/memory.py", "src/regwatch/graph/builder.py"):
         source = (REPO_ROOT / path).read_text(encoding="utf-8")
-        assert "from db import get_pool" in source
+        assert "from regwatch.db import get_pool" in source
 
 
 def test_writes_use_jsonb_wrapper_not_manual_json_dumps():
@@ -76,7 +75,7 @@ def test_writes_use_jsonb_wrapper_not_manual_json_dumps():
     # adapt a Python dict for a jsonb column — a bare json.dumps(...) string
     # relies on implicit text->jsonb casting that isn't the psycopg3-idiomatic
     # (or most robust) way to do it.
-    for path in ("graph/nodes/cache.py", "graph/nodes/memory.py"):
+    for path in ("src/regwatch/graph/nodes/cache.py", "src/regwatch/graph/nodes/memory.py"):
         source = (REPO_ROOT / path).read_text(encoding="utf-8")
         assert "Jsonb(" in source
         assert "json.dumps" not in source

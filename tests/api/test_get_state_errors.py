@@ -1,7 +1,7 @@
-import config
+from regwatch import config
 from fastapi.testclient import TestClient
 
-from api import main
+from regwatch.api import main
 
 
 class _BrokenGraph:

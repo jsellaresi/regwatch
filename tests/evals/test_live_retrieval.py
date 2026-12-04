@@ -11,9 +11,9 @@ import psycopg
 import pytest
 from langchain_core.documents import Document
 
-import retriever
+from regwatch import retriever
 from evals.retrieval_eval import evaluate_retrieval
-from scripts import ingest_regulations as ing
+from regwatch import ingestion as ing
 
 TEST_DB_URL = os.getenv("REGWATCH_TEST_DATABASE_URL")
 

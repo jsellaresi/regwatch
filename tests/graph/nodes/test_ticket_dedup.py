@@ -13,8 +13,8 @@ session observed real variance, not a bug); accepted here since verifying
 the actual wired functions matters more than avoiding that cost.
 """
 
-from graph.nodes.create_tickets import select_eligible_gaps
-from graph.nodes.memory import gap_key
+from regwatch.graph.nodes.create_tickets import select_eligible_gaps
+from regwatch.graph.nodes.memory import gap_key
 
 
 def _gap(regulation_ref="GDPR Art. 17", risk_level="HIGH", description="Missing retention clause"):

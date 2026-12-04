@@ -57,5 +57,5 @@ Replace the force-pass with a `human_review_checkpoint` node that uses LangGraph
 
 ## References
 
-- Code: `graph/nodes/human_review.py`, `Command(resume=...)`.
+- Code: `src/regwatch/graph/nodes/human_review.py`, `Command(resume=...)`.
 - Course: Block 6 (LangGraph HITL, checkpoints), Block 12 (HITL approval nodes).

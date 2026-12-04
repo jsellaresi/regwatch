@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-PROBE = "import config, os; print(os.environ.get('LANGFUSE_TRACING_ENABLED', 'unset'))"
+PROBE = "from regwatch import config; import os; print(os.environ.get('LANGFUSE_TRACING_ENABLED', 'unset'))"
 
 
 def _tracing_flag(**langfuse_env):

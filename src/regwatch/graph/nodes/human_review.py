@@ -1,7 +1,7 @@
 import logging
 
 from langgraph.types import interrupt
-from graph.state import RegWatchState
+from regwatch.graph.state import RegWatchState
 
 logger = logging.getLogger(__name__)
 

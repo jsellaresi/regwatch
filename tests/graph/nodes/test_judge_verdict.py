@@ -16,8 +16,8 @@ matters more than avoiding that cost for this one.
 
 import pytest
 
-from graph.nodes.agent_judge import JUDGE_SYSTEM, compute_judge_verdict
-from graph.schemas import JudgeSubScores
+from regwatch.graph.nodes.agent_judge import JUDGE_SYSTEM, compute_judge_verdict
+from regwatch.graph.schemas import JudgeSubScores
 
 
 @pytest.mark.parametrize(

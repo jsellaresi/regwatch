@@ -50,5 +50,5 @@ For the UI's **follow-up chat** a lightweight **session buffer** is used, but it
 
 ## References
 
-- Code: `graph/nodes/memory.py`, `migrations/002_memory.sql`.
+- Code: `src/regwatch/graph/nodes/memory.py`, `migrations/002_memory.sql`.
 - Course: Block 5 (memory types), Block 10 (episodic memory in PostgreSQL).

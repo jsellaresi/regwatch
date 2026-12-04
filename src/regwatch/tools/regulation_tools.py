@@ -3,7 +3,7 @@ import logging
 import requests
 from requests.auth import HTTPBasicAuth
 from langchain_core.tools import tool
-from config import (
+from regwatch.config import (
     EURLEX_BASE_URL, JIRA_API_TOKEN, JIRA_BASE_URL, JIRA_EMAIL, JIRA_PROJECT_KEY, TAVILY_API_KEY,
 )
 

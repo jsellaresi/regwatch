@@ -1,4 +1,4 @@
-from graph.nodes.guardrails import output_guardrail, route_after_output_guardrail
+from regwatch.graph.nodes.guardrails import output_guardrail, route_after_output_guardrail
 
 
 def _state(refs, attempt=0):

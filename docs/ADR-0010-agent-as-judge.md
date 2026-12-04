@@ -42,5 +42,5 @@ The judge's scores are recorded as metrics in LangFuse per trace (observability 
 
 ## References
 
-- Code: `graph/nodes/agent_judge.py`.
+- Code: `src/regwatch/graph/nodes/agent_judge.py`.
 - Course: Block 7 (LLM-as-a-Judge), Block 9 (multi-provider).

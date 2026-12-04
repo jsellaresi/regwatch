@@ -1,12 +1,12 @@
 import logging
 
 from langchain_anthropic import ChatAnthropic
-from config import MODEL_ENRICH
+from regwatch.config import MODEL_ENRICH
 from langchain_core.messages import SystemMessage, HumanMessage, ToolMessage
 from langgraph.prebuilt import ToolNode
 from langfuse import observe
-from tools.regulation_tools import ENRICH_TOOLS
-from graph.state import RegWatchState
+from regwatch.tools.regulation_tools import ENRICH_TOOLS
+from regwatch.graph.state import RegWatchState
 
 logger = logging.getLogger(__name__)
 

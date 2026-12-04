@@ -2,8 +2,8 @@ import logging
 
 from langfuse.api import NotFoundError
 
-from config import get_langfuse
-from prompts import ANALYZER_PROMPT
+from regwatch.config import get_langfuse
+from regwatch.prompts import ANALYZER_PROMPT
 
 logger = logging.getLogger(__name__)
 
@@ -33,8 +33,7 @@ def ensure_prompts() -> None:
 
 
 def main() -> None:
-    import config
-
+    from regwatch import config
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     config.validate_required()
     config.require_langfuse()

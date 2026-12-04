@@ -1,9 +1,9 @@
 import logging
 
 from langchain_core.documents import Document
-from graph.nodes.retrieve_regulations import MAX_QUERY_CHARS
-from graph.state import RegWatchState
-from config import COHERE_API_KEY, MODEL_RERANK_COHERE, MODEL_RERANK_LOCAL
+from regwatch.graph.nodes.retrieve_regulations import MAX_QUERY_CHARS
+from regwatch.graph.state import RegWatchState
+from regwatch.config import COHERE_API_KEY, MODEL_RERANK_COHERE, MODEL_RERANK_LOCAL
 
 logger = logging.getLogger(__name__)
 

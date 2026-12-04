@@ -1,9 +1,9 @@
 import logging
 
 from langchain_text_splitters import RecursiveCharacterTextSplitter
-from retriever import get_hybrid_retriever
-from graph.errors import PipelineError
-from graph.state import RegWatchState
+from regwatch.retriever import get_hybrid_retriever
+from regwatch.graph.errors import PipelineError
+from regwatch.graph.state import RegWatchState
 
 logger = logging.getLogger(__name__)
 

@@ -39,5 +39,5 @@ layouts, losing structure that is key for compliance analysis.
 
 ## References
 
-- Code: `graph/nodes/multimodal_extract.py`.
+- Code: `src/regwatch/graph/nodes/multimodal_extract.py`.
 - Course: Block 9 (closed source models, multimodal).

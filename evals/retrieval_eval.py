@@ -9,7 +9,7 @@ not in the unit-test suite.
 import re
 from statistics import mean
 
-from graph.nodes import rerank, retrieve_regulations
+from regwatch.graph.nodes import rerank, retrieve_regulations
 
 
 def expected_regulation(ref: str) -> str:

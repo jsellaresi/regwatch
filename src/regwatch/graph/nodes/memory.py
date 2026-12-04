@@ -1,8 +1,8 @@
 import logging
 
 from psycopg.types.json import Jsonb
-from graph.state import RegWatchState
-from db import get_pool
+from regwatch.graph.state import RegWatchState
+from regwatch.db import get_pool
 
 logger = logging.getLogger(__name__)
 

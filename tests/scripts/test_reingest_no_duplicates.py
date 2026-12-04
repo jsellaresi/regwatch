@@ -1,6 +1,6 @@
 import pytest
 
-from scripts import ingest_regulations as ing
+from regwatch import ingestion as ing
 
 
 def test_delete_sql_is_scoped_to_one_regulation_and_keeps_new_chunks():

@@ -2,7 +2,7 @@ import types
 
 import pytest
 
-from graph.nodes import guardrails as g
+from regwatch.graph.nodes import guardrails as g
 
 
 @pytest.mark.parametrize(

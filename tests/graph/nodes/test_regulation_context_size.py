@@ -3,13 +3,13 @@ from types import SimpleNamespace
 
 from langchain_core.runnables import RunnableLambda
 
-import config
-from graph.schemas import GapReport, JudgeSubScores
-from scripts.ingest_regulations import CHUNK_SIZE
+from regwatch import config
+from regwatch.graph.schemas import GapReport, JudgeSubScores
+from regwatch.ingestion import CHUNK_SIZE
 
-rerank_mod = importlib.import_module("graph.nodes.rerank")
-analyze_mod = importlib.import_module("graph.nodes.analyze_compliance")
-judge_mod = importlib.import_module("graph.nodes.agent_judge")
+rerank_mod = importlib.import_module("regwatch.graph.nodes.rerank")
+analyze_mod = importlib.import_module("regwatch.graph.nodes.analyze_compliance")
+judge_mod = importlib.import_module("regwatch.graph.nodes.agent_judge")
 
 LABEL_AND_SEPARATOR = len("[MiFID II]\n") + len("\n\n")
 

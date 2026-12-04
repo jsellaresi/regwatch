@@ -1,6 +1,6 @@
 import pytest
 
-from graph.schemas import VALID_CITATION_RE
+from regwatch.graph.schemas import VALID_CITATION_RE
 
 
 @pytest.mark.parametrize(
