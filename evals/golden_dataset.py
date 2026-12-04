@@ -26,22 +26,25 @@ GOLDEN_CASES = [
     },
     {
         "id": "aml-kyc-001",
-        # 4AMLD Art. 11 requires customer due diligence to be applied BEFORE or
-        # during the start of the business relationship, not 90 days after.
+        # 4AMLD Art. 14(1): the customer's identity is verified BEFORE the business relationship is
+        # established (Art. 14(2) allows completing it during, not 90 days after). Art. 11 only says
+        # when due diligence applies.
         "document_excerpt": (
             "Sección 3.1 — Diligencia debida: La verificación de la identidad del cliente "
             "y la recogida de documentación KYC se completarán dentro de los 90 días "
             "naturales siguientes al inicio de la relación de negocio."
         ),
         "expected_gaps": [
-            {"regulation_ref": "4AMLD Art. 11", "risk_level": "MEDIUM"}
+            {"regulation_ref": "4AMLD Art. 14(1)", "risk_level": "MEDIUM"}
         ],
     },
     {
         "id": "no-gap-001",
+        # 5 years: 4AMLD Art. 40(1)(a) requires keeping due-diligence documents that long after the
+        # relationship ends, so a shorter maximum would be a gap.
         "document_excerpt": (
             "Sección 4.1 — Retención de datos: Los datos personales de clientes se "
-            "conservan durante un máximo de 3 años desde la finalización del contrato, "
+            "conservan durante un máximo de 5 años desde la finalización del contrato, "
             "tras lo cual son eliminados de forma segura conforme al procedimiento PR-042."
         ),
         "expected_gaps": [],
@@ -85,7 +88,12 @@ GOLDEN_CASES = [
             "recibir comunicaciones comerciales, no existe ningún procedimiento para retirarlo; "
             "las solicitudes de baja se ignoran."
         ),
-        "expected_gaps": [{"regulation_ref": "GDPR Art. 7(3)", "risk_level": "HIGH"}],
+        # Art. 7(3): withdrawing consent must be possible; Art. 21(2)-(3): ignoring an objection to
+        # direct marketing. Both apply to this text.
+        "expected_gaps": [
+            {"regulation_ref": "GDPR Art. 7(3)", "risk_level": "HIGH"},
+            {"regulation_ref": "GDPR Art. 21(3)", "risk_level": "HIGH"},
+        ],
     },
     # MiFID II
     {
