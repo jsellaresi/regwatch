@@ -5,7 +5,7 @@ from langchain_community.document_loaders import PDFPlumberLoader
 
 from scripts.ingest_regulations import ANNEX_HEADER_RE, split_into_chunks, tag_articles
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
+REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
 def _tag(*texts):

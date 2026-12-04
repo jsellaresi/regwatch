@@ -3,7 +3,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 PROBE = "import config, os; print(os.environ.get('LANGFUSE_TRACING_ENABLED', 'unset'))"
 
 

@@ -10,7 +10,7 @@ longer accurately reflects the code.
 
 from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
+REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
 def _adr_0003_text() -> str:
