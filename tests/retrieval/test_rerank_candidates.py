@@ -47,8 +47,8 @@ def test_if_nothing_citable_was_retrieved_the_untagged_chunks_are_still_ranked(m
 def test_at_most_top_n_chunks_are_returned_best_first(monkeypatch):
     regs = [_reg(f"{n}: texto", articles=[n]) for n in range(1, 13)]
     result = _rerank(monkeypatch, regs)
-    assert len(result) == rerank_mod.TOP_N == 8
-    assert result[0] == "12: texto" and result[-1] == "5: texto"
+    assert len(result) == rerank_mod.TOP_N == 10
+    assert result[0] == "12: texto" and result[-1] == "3: texto"
 
 
 def test_the_filter_is_what_lets_article_11_into_the_final_selection():
@@ -61,3 +61,16 @@ def test_the_filter_is_what_lets_article_11_into_the_final_selection():
     ]
     kept = [r["content"] for r in rerank_mod._citable(ranked)]
     assert len(kept) == 5 and kept.index("art 11") == 4
+
+
+def test_one_chunk_per_article_so_a_long_article_cannot_fill_the_selection(monkeypatch):
+    regs = [_reg(f"{20 - n}: art 14 parte {n}", articles=[14]) for n in range(5)] + [
+        _reg("5: art 33", articles=[33]),
+        _reg("4: art 14 de otra norma", articles=[14], regulation="GDPR"),
+    ]
+    assert _rerank(monkeypatch, regs) == ["20: art 14 parte 0", "5: art 33", "4: art 14 de otra norma"]
+
+
+def test_untagged_chunks_are_not_capped(monkeypatch):
+    regs = [_reg("3: a"), _reg("2: b"), _reg("1: c")]
+    assert len(_rerank(monkeypatch, regs)) == 3

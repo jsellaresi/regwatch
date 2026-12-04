@@ -56,7 +56,7 @@ Every corpus chunk also carries the article(s) it belongs to (`articles` metadat
 header, while the paragraph a gap cites (e.g. GDPR 5(1)(e)) usually sits in a later one; the retrieval eval
 (`evals/retrieval_suite.py`) uses the tag to tell whether the expected article was retrieved.
 The reranking ([ADR-0005](ADR-0005-cross-encoder-reranking.md)) then reduces the now more diverse set to
-`TOP_N = 8` chunks: decomposition improves what enters the candidate *pool*, not how it is trimmed at the end,
+`TOP_N = 10` chunks, at most one per article: decomposition improves what enters the candidate *pool*, not how it is trimmed at the end,
 and five chunks proved too few for a policy that touches several regulations (the retrieval eval showed the
 right article being dropped at the cut).
 
