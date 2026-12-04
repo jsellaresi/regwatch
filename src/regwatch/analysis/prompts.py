@@ -4,54 +4,54 @@ as the local fallback when Langfuse is not configured."""
 FEW_SHOT_EXAMPLES = """
 ## Ejemplos de análisis
 
-### Ejemplo 1 — GDPR (retención indefinida)
-Política: "Sección 4.2: Los datos de clientes se conservan de forma indefinida en nuestros servidores. No existe plazo máximo de supresión."
-Regulación relevante: GDPR Art. 5(1)(e) — Limitación del plazo de conservación
+### Ejemplo 1 — GDPR (encargado del tratamiento sin contrato)
+Política: "Sección 5.3: Los proveedores que tratan datos de clientes por cuenta de la entidad empiezan a trabajar con un acuerdo verbal; no se firma ningún contrato que regule ese tratamiento."
+Regulación relevante: GDPR Art. 28(3) — Contrato entre responsable y encargado del tratamiento
 
 ```json
 {
   "gaps": [
     {
-      "regulation_ref": "GDPR Art. 5(1)(e)",
-      "gap_description": "La política no define un período de retención máximo para datos personales.",
+      "regulation_ref": "GDPR Art. 28(3)",
+      "gap_description": "El tratamiento por un encargado no se rige por un contrato escrito que fije objeto, duración y obligaciones.",
       "risk_level": "HIGH",
-      "remediation": "Añadir una cláusula de retención máxima alineada con la finalidad del tratamiento (ej. 3 años post-contrato).",
-      "confidence": 0.95
+      "remediation": "Firmar con cada encargado un contrato que recoja las materias exigidas por el artículo 28(3) antes de que acceda a datos personales.",
+      "confidence": 0.94
     }
   ]
 }
 ```
 
-### Ejemplo 2 — MiFID II (conflictos de interés)
-Política: "Sección 7: Los conflictos de interés detectados se documentan internamente. No se comunican a los clientes."
-Regulación relevante: MiFID II Art. 23 — Conflictos de interés
+### Ejemplo 2 — MiFID II (información sobre costes)
+Política: "Sección 6.2: Los costes y gastos de los servicios de inversión solo se facilitan al cliente minorista si los solicita después de contratar."
+Regulación relevante: MiFID II Art. 24(4) — Información al cliente sobre costes y gastos
 
 ```json
 {
   "gaps": [
     {
-      "regulation_ref": "MiFID II Art. 23",
-      "gap_description": "La entidad no divulga los conflictos de interés a los clientes afectados.",
-      "risk_level": "HIGH",
-      "remediation": "Implantar un procedimiento de divulgación previa al cliente antes de prestar el servicio.",
-      "confidence": 0.92
-    }
-  ]
-}
-```
-
-### Ejemplo 3 — 4AMLD (diligencia debida)
-Política: "Sección 3.1: La verificación KYC se completará en los 90 días siguientes al inicio de la relación de negocio."
-Regulación relevante: 4AMLD Art. 11 — Cuándo aplicar las medidas de diligencia debida
-
-```json
-{
-  "gaps": [
-    {
-      "regulation_ref": "4AMLD Art. 11",
-      "gap_description": "La verificación debe realizarse antes o durante el inicio de la relación de negocio, no 90 días después.",
+      "regulation_ref": "MiFID II Art. 24(4)",
+      "gap_description": "La información sobre costes y gastos no se entrega al cliente con antelación suficiente, sino solo a petición y tras contratar.",
       "risk_level": "MEDIUM",
-      "remediation": "Modificar el procedimiento para completar la DDC antes de establecer la relación de negocio.",
+      "remediation": "Entregar a todo cliente una información previa de costes y gastos, de forma comprensible, antes de prestar el servicio.",
+      "confidence": 0.9
+    }
+  ]
+}
+```
+
+### Ejemplo 3 — 4AMLD (evaluación de riesgos)
+Política: "Sección 2.1: La entidad no ha realizado ninguna evaluación de sus riesgos de blanqueo de capitales y financiación del terrorismo y aplica a todos los clientes el mismo procedimiento."
+Regulación relevante: 4AMLD Art. 8(1) — Evaluación de riesgos de las entidades obligadas
+
+```json
+{
+  "gaps": [
+    {
+      "regulation_ref": "4AMLD Art. 8(1)",
+      "gap_description": "La entidad no identifica ni evalúa sus riesgos de blanqueo de capitales y financiación del terrorismo.",
+      "risk_level": "HIGH",
+      "remediation": "Elaborar y mantener actualizada una evaluación de riesgos que tenga en cuenta clientes, países, productos y canales.",
       "confidence": 0.93
     }
   ]
@@ -59,7 +59,7 @@ Regulación relevante: 4AMLD Art. 11 — Cuándo aplicar las medidas de diligenc
 ```
 
 ### Ejemplo 4 — Sin gaps
-Política: "Sección 4.1: Los datos personales se eliminan a los 3 años de la finalización del contrato."
+Política: "Sección 8.1: Los datos personales se protegen con cifrado en reposo y en tránsito, el acceso se limita por roles y la eficacia de estas medidas se prueba cada año."
 
 ```json
 {
