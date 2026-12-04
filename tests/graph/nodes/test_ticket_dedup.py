@@ -14,7 +14,7 @@ the actual wired functions matters more than avoiding that cost.
 """
 
 from regwatch.graph.nodes.create_tickets import select_eligible_gaps
-from regwatch.graph.nodes.memory import gap_key
+from regwatch.memory.episodes import gap_key
 
 
 def _gap(regulation_ref="GDPR Art. 17", risk_level="HIGH", description="Missing retention clause"):

@@ -13,7 +13,7 @@ from langchain_core.documents import Document
 
 from regwatch import retriever
 from evals.retrieval_eval import evaluate_retrieval
-from regwatch import ingestion as ing
+from regwatch.ingestion import loader as ing
 
 TEST_DB_URL = os.getenv("REGWATCH_TEST_DATABASE_URL")
 

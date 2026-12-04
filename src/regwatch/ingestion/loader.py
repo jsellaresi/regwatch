@@ -8,7 +8,7 @@ from langchain_openai import OpenAIEmbeddings
 from regwatch.platform.config import EMBEDDING_DIMENSIONS, MODEL_EMBEDDINGS
 from langchain_community.vectorstores import PGVector
 from sqlalchemy import create_engine, text
-from regwatch.cache_invalidation import invalidate_analysis_cache
+from regwatch.caching import invalidate_analysis_cache
 
 logger = logging.getLogger(__name__)
 

@@ -270,8 +270,8 @@ depend on external services):
 ```python
 # tests/graph/test_paths.py  (skeleton)
 from langgraph.checkpoint.memory import MemorySaver
-import document_store
-from graph.builder import create_regwatch_graph
+from regwatch.document_intake import store as document_store
+from regwatch.graph.builder import create_regwatch_graph
 
 def build_test_graph(monkeypatch):
     # Mock LLMs, reranker and create_jira_ticket → deterministic paths

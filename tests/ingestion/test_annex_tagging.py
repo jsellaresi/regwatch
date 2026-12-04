@@ -3,7 +3,7 @@ from types import SimpleNamespace
 
 from langchain_community.document_loaders import PDFPlumberLoader
 
-from regwatch.ingestion import ANNEX_HEADER_RE, split_into_chunks, tag_articles
+from regwatch.ingestion.loader import ANNEX_HEADER_RE, split_into_chunks, tag_articles
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 

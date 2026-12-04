@@ -11,7 +11,7 @@ Doesn't require a live Postgres: this only checks the SQL string content,
 not that it executes correctly against a real database.
 """
 
-from regwatch.ingestion import HNSW_INDEX_SQL
+from regwatch.ingestion.loader import HNSW_INDEX_SQL
 
 
 def test_hnsw_index_sql_targets_the_pgvector_embedding_table():

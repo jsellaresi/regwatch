@@ -7,12 +7,12 @@ from types import SimpleNamespace
 
 import pytest
 
-from regwatch import document_store
+from regwatch.document_intake import store as document_store
 from regwatch.shared.llm_text import message_text
 from regwatch.graph.nodes import guardrails as g
 from scripts.make_fixtures import build_fixtures
 
-mx = importlib.import_module("regwatch.graph.nodes.multimodal_extract")
+mx = importlib.import_module("regwatch.document_intake.extraction")
 
 
 def _reply(content):

@@ -9,7 +9,7 @@ from regwatch.platform.config import get_langfuse, langfuse_configured
 from regwatch.shared.errors import PipelineError
 from regwatch.shared.llm_text import message_text
 from regwatch.shared.state import RegWatchState
-from regwatch import document_store
+from regwatch.document_intake import store as document_store
 logger = logging.getLogger(__name__)
 
 _llm_vision = None

@@ -4,7 +4,7 @@ from types import SimpleNamespace
 
 from langchain_community.document_loaders import PDFPlumberLoader
 
-from regwatch.ingestion import split_into_chunks, tag_articles
+from regwatch.ingestion.loader import split_into_chunks, tag_articles
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 retrieve_mod = importlib.import_module("regwatch.graph.nodes.retrieve_regulations")

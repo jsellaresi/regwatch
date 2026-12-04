@@ -78,7 +78,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: corpus.sql
-          key: corpus-${{ hashFiles('data/*.pdf', 'src/regwatch/ingestion.py', 'src/regwatch/platform/config.py') }}
+          key: corpus-${{ hashFiles('data/*.pdf', 'src/regwatch/ingestion/loader.py', 'src/regwatch/platform/config.py') }}
 
       - name: Load cached corpus
         if: steps.corpus-cache.outputs.cache-hit == 'true'

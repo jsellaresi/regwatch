@@ -48,5 +48,5 @@ could be based on outdated regulatory text. The 7-day TTL is a second safeguard 
 
 ## References
 
-- Code: `src/regwatch/graph/nodes/cache.py`, `src/regwatch/platform/config.py` (set_llm_cache), `migrations/001_cache.sql`.
+- Code: `src/regwatch/caching/cache.py`, `src/regwatch/platform/config.py` (set_llm_cache), `migrations/001_cache.sql`.
 - Course: Block 10 (response cache with TTL).
