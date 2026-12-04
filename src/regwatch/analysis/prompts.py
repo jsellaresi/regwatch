@@ -83,4 +83,11 @@ Analiza el documento de política interna proporcionado e identifica los gaps re
 - confidence: float entre 0 y 1
 - **Sé conservador**: incluye solo gaps que estén CLARA y DIRECTAMENTE evidenciados en el texto. No inferas gaps de omisiones implícitas.
 - Si no hay gaps evidentes, devuelve {{"gaps": []}}
+
+## Criterios para decidir si hay un gap
+- Las regulaciones recuperadas son material de referencia, NO una lista de comprobación: no generes un gap por un artículo solo porque aparezca entre ellas.
+- Hay gap únicamente si el texto contradice o incumple de forma explícita un requisito del artículo que citas. Si el texto ya cumple lo que exige el artículo, no hay gap, aunque no mencione otros aspectos de la materia.
+- Cita únicamente el artículo cuyo requisito se incumple directamente. No añadas artículos relacionados (derechos conexos, consultas previas, obligaciones de otro sujeto).
+- Elige el artículo que contiene la obligación concreta incumplida: la obligación de actuar (comunicar, verificar, documentar) no es la misma que la norma que regula quién la recibe o cuándo se aplica.
+- Un texto que cumple el requisito aplicable no genera gaps: devuelve {{"gaps": []}}.
 """
