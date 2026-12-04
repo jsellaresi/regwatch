@@ -19,7 +19,7 @@ def _adr_0010_text() -> str:
 
 
 def _config_model(name: str) -> str:
-    source = (REPO_ROOT / "src" / "regwatch" / "config.py").read_text(encoding="utf-8")
+    source = (REPO_ROOT / "src" / "regwatch" / "platform" / "config.py").read_text(encoding="utf-8")
     match = re.search(rf'^{name}\s*=\s*"([^"]+)"', source, re.MULTILINE)
     assert match, f"{name} not found in config.py"
     return match.group(1)

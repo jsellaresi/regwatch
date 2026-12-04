@@ -15,7 +15,7 @@ import logging
 from contextlib import closing
 
 import psycopg2
-from regwatch.config import DATABASE_URL
+from regwatch.platform.config import DATABASE_URL
 
 logger = logging.getLogger(__name__)
 

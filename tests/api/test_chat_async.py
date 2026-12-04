@@ -4,7 +4,7 @@ from types import SimpleNamespace
 
 import httpx
 
-from regwatch import config
+from regwatch.platform import config
 from regwatch.api import main
 
 

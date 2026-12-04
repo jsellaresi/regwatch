@@ -8,7 +8,7 @@ from types import SimpleNamespace
 import pytest
 
 from regwatch import document_store
-from regwatch.graph.llm_text import message_text
+from regwatch.shared.llm_text import message_text
 from regwatch.graph.nodes import guardrails as g
 from scripts.make_fixtures import build_fixtures
 

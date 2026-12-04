@@ -3,7 +3,7 @@ from types import SimpleNamespace
 
 from langchain_core.runnables import RunnableLambda
 
-from regwatch import config
+from regwatch.platform import config
 from regwatch.graph.schemas import GapReport, JudgeSubScores
 from regwatch.ingestion import CHUNK_SIZE
 

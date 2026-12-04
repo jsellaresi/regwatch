@@ -27,7 +27,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
 def test_db_module_provides_a_lazy_singleton_pool():
-    from regwatch import db
+    from regwatch.platform import db
     assert inspect.iscoroutinefunction(db.get_pool)
     assert db._pool is None  # not opened at import time
 
@@ -67,7 +67,7 @@ def test_cache_and_memory_and_builder_all_share_the_same_pool_getter():
     # The whole point of db.py: one pool, not one per module.
     for path in ("src/regwatch/graph/nodes/cache.py", "src/regwatch/graph/nodes/memory.py", "src/regwatch/graph/builder.py"):
         source = (REPO_ROOT / path).read_text(encoding="utf-8")
-        assert "from regwatch.db import get_pool" in source
+        assert "from regwatch.platform.db import get_pool" in source
 
 
 def test_writes_use_jsonb_wrapper_not_manual_json_dumps():

@@ -4,7 +4,7 @@ import pytest
 from fastapi import HTTPException, UploadFile
 from fastapi.testclient import TestClient
 
-from regwatch import config
+from regwatch.platform import config
 from regwatch.api import main, security
 
 

@@ -1,6 +1,6 @@
 import logging
 
-from regwatch.config import DATABASE_URL, MODEL_EMBEDDINGS
+from regwatch.platform.config import DATABASE_URL, MODEL_EMBEDDINGS
 
 logger = logging.getLogger(__name__)
 

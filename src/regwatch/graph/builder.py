@@ -1,7 +1,7 @@
 import logging
 from langgraph.graph import StateGraph, START, END
 from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
-from regwatch.graph.state import RegWatchState
+from regwatch.shared.state import RegWatchState
 from regwatch.graph.nodes import (
     check_cache, write_cache, route_after_cache,
     multimodal_extract,
@@ -14,7 +14,7 @@ from regwatch.graph.nodes import (
     human_review_checkpoint, route_after_human,
     format_report, create_tickets, store_episodic_memory,
 )
-from regwatch.db import get_pool
+from regwatch.platform.db import get_pool
 
 logger = logging.getLogger(__name__)
 

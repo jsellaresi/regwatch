@@ -5,7 +5,7 @@ import re
 from langchain_community.document_loaders import PDFPlumberLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_openai import OpenAIEmbeddings
-from regwatch.config import EMBEDDING_DIMENSIONS, MODEL_EMBEDDINGS
+from regwatch.platform.config import EMBEDDING_DIMENSIONS, MODEL_EMBEDDINGS
 from langchain_community.vectorstores import PGVector
 from sqlalchemy import create_engine, text
 from regwatch.cache_invalidation import invalidate_analysis_cache

@@ -3,7 +3,7 @@ from fastapi import HTTPException
 from fastapi.testclient import TestClient
 from langchain_core.messages import HumanMessage, SystemMessage
 
-from regwatch import config
+from regwatch.platform import config
 from regwatch.api import chat, main
 from regwatch.graph.nodes.guardrails import find_injection
 

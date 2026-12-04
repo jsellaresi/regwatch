@@ -91,15 +91,13 @@ The UI shows these as 13 steps (Cache, Extracción, Guardrail entrada, Retrieval
 ```
 regwatch/
 ├── src/regwatch/                # the installable package
-│   ├── config.py                # env vars, LangFuse client, LLM cache
 │   ├── prompts.py               # analyzer system prompt (Langfuse registration and local fallback)
 │   ├── retriever.py             # hybrid pgvector + BM25 singleton
 │   ├── document_store.py        # transient in-memory PDF bytes keyed by sha256
 │   ├── ingestion.py             # load the PDF corpus into pgvector (CLI: scripts/ingest_regulations.py)
-│   ├── db.py, cache_invalidation.py
+│   ├── cache_invalidation.py
 │   │
 │   ├── graph/
-│   │   ├── state.py             # RegWatchState TypedDict
 │   │   ├── schemas.py           # Gap, GapReport, JudgeScores (Pydantic)
 │   │   ├── builder.py           # StateGraph wiring + get_graph() singleton
 │   │   └── nodes/               # one file per node
@@ -124,8 +122,16 @@ regwatch/
 │   │   ├── security.py          # X-API-Key check + PDF upload validation
 │   │   └── chat.py              # /chat question guardrail + delimited prompt
 │   │
-│   └── observability/
-│       └── tracing.py           # LangFuse span enrichment + score logging
+│   ├── shared/                  # used by several capabilities (ADR-0015)
+│   │   ├── state.py             # RegWatchState TypedDict
+│   │   ├── errors.py            # PipelineError
+│   │   └── llm_text.py          # text of a chat model reply
+│   │
+│   └── platform/                # infrastructure
+│       ├── config.py            # env vars, LangFuse client, LLM cache
+│       ├── db.py                # async connection pool
+│       └── observability/
+│           └── tracing.py       # LangFuse span enrichment + score logging
 │
 ├── frontend/
 │   └── src/

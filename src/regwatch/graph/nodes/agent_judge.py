@@ -2,13 +2,13 @@ import json
 import logging
 
 from langchain_openai import ChatOpenAI
-from regwatch.config import MODEL_JUDGE, REG_CONTEXT_CHARS
+from regwatch.platform.config import MODEL_JUDGE, REG_CONTEXT_CHARS
 from langchain_core.prompts import ChatPromptTemplate
 from langfuse import observe
-from regwatch.graph.errors import PipelineError
-from regwatch.graph.state import RegWatchState
+from regwatch.shared.errors import PipelineError
+from regwatch.shared.state import RegWatchState
 from regwatch.graph.schemas import JudgeSubScores
-from regwatch.observability.tracing import log_judge_scores
+from regwatch.platform.observability.tracing import log_judge_scores
 
 logger = logging.getLogger(__name__)
 

@@ -1,6 +1,6 @@
 import logging
 
-from regwatch.config import get_langfuse
+from regwatch.platform.config import get_langfuse
 
 logger = logging.getLogger(__name__)
 
