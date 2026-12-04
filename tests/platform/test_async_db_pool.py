@@ -1,6 +1,6 @@
 """Regression tests for fix 16 (async connection pool, not blocking psycopg2).
 
-Before this fix, graph/nodes/cache.py and graph/nodes/memory.py used
+Before this fix, caching/cache.py and memory/episodes.py used
 `psycopg2.connect(...)` synchronously inside nodes that run in an async
 graph — blocking the event loop during every query — and
 `with psycopg2.connect(...) as conn:` commits on exit but never closes the
@@ -8,7 +8,7 @@ connection, leaking one connection per call (cache.py had 2 call sites,
 memory.py had 2 — 4 leaks per full analysis).
 
 Fixed by sharing the same AsyncConnectionPool the LangGraph checkpointer
-already uses (graph/builder.py), via a new tiny `db.py` module (kept
+already uses (pipeline/builder.py), via a new tiny `db.py` module (kept
 separate from builder.py specifically to avoid a circular import: builder.py
 already imports graph.nodes, and graph.nodes.cache/memory would otherwise
 need to import back from builder.py).
@@ -65,7 +65,7 @@ def test_no_bare_psycopg2_connect_remains_in_cache_or_memory():
 
 def test_cache_and_memory_and_builder_all_share_the_same_pool_getter():
     # The whole point of db.py: one pool, not one per module.
-    for path in ("src/regwatch/caching/cache.py", "src/regwatch/memory/episodes.py", "src/regwatch/graph/builder.py"):
+    for path in ("src/regwatch/caching/cache.py", "src/regwatch/memory/episodes.py", "src/regwatch/pipeline/builder.py"):
         source = (REPO_ROOT / path).read_text(encoding="utf-8")
         assert "from regwatch.platform.db import get_pool" in source
 

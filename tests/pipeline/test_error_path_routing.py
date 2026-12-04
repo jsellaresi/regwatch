@@ -1,6 +1,6 @@
 import pytest
 
-from regwatch.graph.builder import create_error_end
+from regwatch.pipeline.builder import create_error_end
 from regwatch.review.human_review import route_after_human
 
 
@@ -26,7 +26,7 @@ def test_error_end_builds_error_report_without_gaps():
 def test_graph_compiles_with_error_end_wired_to_end():
     from langgraph.checkpoint.memory import MemorySaver
 
-    from regwatch.graph.builder import create_regwatch_graph
+    from regwatch.pipeline.builder import create_regwatch_graph
 
     graph = create_regwatch_graph(MemorySaver()).get_graph()
     assert "error_end" in graph.nodes

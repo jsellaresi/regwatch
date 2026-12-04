@@ -1,7 +1,7 @@
 """Shared async Postgres connection pool.
 
-One pool, not one-per-caller: graph/builder.py's checkpointer and the ad-hoc
-queries in graph/nodes/cache.py and graph/nodes/memory.py all share this
+One pool, not one-per-caller: pipeline/builder.py's checkpointer and the ad-hoc
+queries in caching/cache.py and memory/episodes.py all share this
 same pool instead of each opening (and, before this fix, leaking — psycopg2's
 `with conn:` commits but does not close) their own psycopg2 connections.
 """

@@ -6,7 +6,7 @@ correctness in compliance": a cached report can be based on a prompt version
 or regulatory text that no longer applies once a prompt is promoted to
 production or a regulation is re-ingested. Kept as its own tiny,
 dependency-light module (just psycopg2 + config.DATABASE_URL) rather than
-inside graph/nodes/cache.py, so that scripts/promote_prompt.py — a small
+inside caching/cache.py, so that scripts/promote_prompt.py — a small
 Langfuse-only CI step — doesn't have to pull in the whole `graph` package
 (and its LangChain/torch dependency tree) just to invalidate a cache table.
 """

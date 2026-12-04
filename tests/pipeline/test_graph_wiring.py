@@ -15,7 +15,7 @@ from langgraph.types import Command
 
 from regwatch.analysis.schemas import Gap, GapReport, JudgeSubScores
 
-builder = importlib.import_module("regwatch.graph.builder")
+builder = importlib.import_module("regwatch.pipeline.builder")
 analyze_mod = importlib.import_module("regwatch.analysis.analyze_compliance")
 guard_mod = importlib.import_module("regwatch.guardrails.checks")
 judge_mod = importlib.import_module("regwatch.analysis.agent_judge")
