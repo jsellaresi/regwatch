@@ -269,3 +269,4 @@ Built as the final project of an AI Engineering master's program.
 | [ADR-0012](docs/ADR-0012-tools-pattern.md) | Tools pattern: gather with LLM, act deterministically |
 | [ADR-0013](docs/ADR-0013-episodic-memory.md) | Episodic memory only (no conversational) |
 | [ADR-0014](docs/ADR-0014-multimodal-vision.md) | Multimodal extraction with Claude Vision |
+| [ADR-0015](docs/ADR-0015-capability-based-structure.md) | Package structure by product capability |
