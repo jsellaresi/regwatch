@@ -8,11 +8,11 @@ on:
       - 'scripts/promote_prompt.py'
       - 'evals/**'
       - 'src/regwatch/platform/config.py'
-      - 'src/regwatch/retriever.py'
-      - 'src/regwatch/graph/schemas.py'
-      - 'src/regwatch/graph/nodes/analyze_compliance.py'
-      - 'src/regwatch/graph/nodes/retrieve_regulations.py'
-      - 'src/regwatch/graph/nodes/rerank.py'
+      - 'src/regwatch/retrieval/retriever.py'
+      - 'src/regwatch/analysis/schemas.py'
+      - 'src/regwatch/analysis/analyze_compliance.py'
+      - 'src/regwatch/retrieval/retrieve_regulations.py'
+      - 'src/regwatch/retrieval/rerank.py'
   workflow_dispatch: {}
 
 permissions:

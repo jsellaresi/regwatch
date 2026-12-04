@@ -1,7 +1,7 @@
 import pytest
 
 from regwatch.graph.builder import create_error_end
-from regwatch.graph.nodes.human_review import route_after_human
+from regwatch.review.human_review import route_after_human
 
 
 @pytest.mark.parametrize(

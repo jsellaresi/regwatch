@@ -17,7 +17,7 @@ References: architecture decisions in [`docs/`](README.md).
   - `ANTHROPIC_API_KEY` — analysis + Vision (required).
   - `OPENAI_API_KEY` — embeddings + judge (required).
   - `REGWATCH_API_KEY` — any secret you choose; the API refuses to start without it (required).
-  - `LANGFUSE_PUBLIC_KEY` / `LANGFUSE_SECRET_KEY` / `LANGFUSE_HOST` — observability and prompt versioning (optional; without the keys the bundled `src/regwatch/prompts.py` prompt is used). The eval gate and `register_prompts` do require them.
+  - `LANGFUSE_PUBLIC_KEY` / `LANGFUSE_SECRET_KEY` / `LANGFUSE_HOST` — observability and prompt versioning (optional; without the keys the bundled `src/regwatch/analysis/prompts.py` prompt is used). The eval gate and `register_prompts` do require them.
   - `COHERE_API_KEY` — reranking (optional; without it the local BGE reranker is used).
   - `JIRA_API_TOKEN` — ticket creation (optional for testing; see "no-JIRA mode" below).
 - The 5 regulatory PDFs are already in [`data/`](../data/) (GDPR, MiFID II, 4/5/6 AMLD).

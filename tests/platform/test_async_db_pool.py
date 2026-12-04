@@ -49,7 +49,7 @@ def test_memory_functions_are_now_async():
 
 
 def test_format_report_awaits_diff_with_memory():
-    from regwatch.graph.nodes.format_report import format_report
+    from regwatch.reporting.format_report import format_report
 
     assert inspect.iscoroutinefunction(format_report)
     source = inspect.getsource(format_report)

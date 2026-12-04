@@ -1,7 +1,7 @@
 import asyncio
 import json
 
-from regwatch import retriever
+from regwatch.retrieval import retriever
 from regwatch.api import main
 
 

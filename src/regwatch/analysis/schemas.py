@@ -1,0 +1,34 @@
+from pydantic import BaseModel, Field
+from typing import Literal
+
+from regwatch.shared.citations import VALID_CITATION_RE  # noqa: F401 (re-exported)
+
+class Gap(BaseModel):
+    regulation_ref: str = Field(description="Formato exacto: 'GDPR Art. 17(1)'")
+    gap_description: str
+    risk_level: Literal["HIGH", "MEDIUM", "LOW"]
+    remediation: str
+    confidence: float = Field(ge=0.0, le=1.0)
+
+
+class GapReport(BaseModel):
+    gaps: list[Gap] = Field(default_factory=list)
+
+
+class JudgeSubScores(BaseModel):
+    """What the LLM judge actually produces. overall_score/approved are
+    deliberately NOT here — those are computed in Python (see
+    graph/nodes/agent_judge.py:compute_judge_verdict), not asked of the
+    model: averaging three numbers and comparing to a threshold isn't a
+    judgment call worth spending model reasoning (or trust) on."""
+    legal_accuracy: int = Field(ge=0, le=10)
+    citation_quality: int = Field(ge=0, le=10)
+    actionability: int = Field(ge=0, le=10)
+    critical_issues: list[str] = Field(default_factory=list)
+
+
+class JudgeScores(JudgeSubScores):
+    """The full record persisted to state/traces: the LLM's sub-scores plus
+    the Python-computed verdict."""
+    overall_score: float = Field(ge=0.0, le=10.0)
+    approved: bool

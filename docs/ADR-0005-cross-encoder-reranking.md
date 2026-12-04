@@ -51,5 +51,5 @@ Chunks that belong to no article (recitals, annexes) are left out before reranki
 
 ## References
 
-- Code: `src/regwatch/graph/nodes/rerank.py`.
+- Code: `src/regwatch/retrieval/rerank.py`.
 - Course: Block 12 (Advanced RAG: reranking).

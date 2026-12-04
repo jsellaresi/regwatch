@@ -25,7 +25,7 @@ docker compose exec api python -m scripts.make_fixtures --out /tmp/fixtures
 docker compose cp api:/tmp/fixtures ./fixtures
 ```
 
-Prerequisites: Docker with Compose v2, an Anthropic and an OpenAI API key. [Langfuse](https://langfuse.com) is optional: without it the analyzer uses the prompt bundled in `src/regwatch/prompts.py` (reported as `prompt_version: "local"`) and nothing is traced; with it, the prompt is versioned there and the eval gate can promote it. `REGWATCH_API_KEY` is any secret you choose: the API refuses to start without it and the UI asks for it on load. Without `COHERE_API_KEY` the first analysis downloads a local reranker (about 2 GB) into the `hf_cache` volume, so it is slow once.
+Prerequisites: Docker with Compose v2, an Anthropic and an OpenAI API key. [Langfuse](https://langfuse.com) is optional: without it the analyzer uses the prompt bundled in `src/regwatch/analysis/prompts.py` (reported as `prompt_version: "local"`) and nothing is traced; with it, the prompt is versioned there and the eval gate can promote it. `REGWATCH_API_KEY` is any secret you choose: the API refuses to start without it and the UI asks for it on load. Without `COHERE_API_KEY` the first analysis downloads a local reranker (about 2 GB) into the `hf_cache` volume, so it is slow once.
 
 Open the UI, upload `fixtures/policy_retencion.pdf` and follow the pipeline.
 
@@ -90,40 +90,31 @@ The UI shows these as 13 steps (Cache, Extracción, Guardrail entrada, Retrieval
 
 ```
 regwatch/
-├── src/regwatch/                # the installable package
-│   ├── prompts.py               # analyzer system prompt (Langfuse registration and local fallback)
-│   ├── retriever.py             # hybrid pgvector + BM25 singleton
-│   │
+├── src/regwatch/                # the installable package, one folder per capability (ADR-0015)
 │   ├── ingestion/               # load the PDF corpus into pgvector (CLI: scripts/ingest_regulations.py)
 │   ├── document_intake/         # extraction.py (digital pages + Vision), store.py (transient PDF bytes keyed by sha256)
-│   ├── caching/                 # cache.py (check_cache / write_cache), invalidation.py
+│   ├── guardrails/              # checks.py: input (injection, PII, LLM check) and output (citation format) guardrails
+│   ├── retrieval/               # retriever.py (hybrid pgvector + BM25), retrieve_regulations.py, rerank.py (Cohere / BGE local),
+│   │                            # enrich_agent.py (LLM sub-agent + ToolNode loop), regulation_tools.py (EUR-Lex, web search)
+│   ├── analysis/                # analyze_compliance.py, agent_judge.py (GPT-4o judge), schemas.py (Gap, GapReport), prompts.py
+│   ├── review/                  # human_review.py (interrupt() HITL), interrupts.py (payload for the API)
+│   ├── reporting/               # format_report.py, create_tickets.py (deterministic JIRA), jira.py (@tool)
 │   ├── memory/                  # episodes.py: episodic gap tracking and diff
+│   ├── caching/                 # cache.py (check_cache / write_cache), invalidation.py
 │   │
-│   ├── graph/
-│   │   ├── schemas.py           # Gap, GapReport, JudgeScores (Pydantic)
-│   │   ├── builder.py           # StateGraph wiring + get_graph() singleton
-│   │   └── nodes/               # one file per node
-│   │       ├── guardrails.py    # input + output guardrails
-│   │       ├── retrieve_regulations.py
-│   │       ├── rerank.py        # Cohere Rerank / BGE local
-│   │       ├── enrich_agent.py  # LLM sub-agent + ToolNode loop
-│   │       ├── analyze_compliance.py
-│   │       ├── agent_judge.py   # GPT-4o judge
-│   │       ├── human_review.py  # interrupt() HITL (human_review_checkpoint)
-│   │       ├── format_report.py
-│   │       └── create_tickets.py  # deterministic JIRA
-│   │
-│   ├── tools/
-│   │   └── regulation_tools.py  # EUR-Lex, web search, JIRA (@tool)
+│   ├── graph/                   # LangGraph wiring
+│   │   ├── builder.py           # StateGraph + get_graph() singleton
+│   │   └── nodes/__init__.py    # the nodes, gathered from the capabilities
 │   │
 │   ├── api/
 │   │   ├── main.py              # FastAPI: /analyze, /analyze/stream (SSE), /resume, /state/{thread_id}, /chat, /ingest
 │   │   ├── security.py          # X-API-Key check + PDF upload validation
 │   │   └── chat.py              # /chat question guardrail + delimited prompt
 │   │
-│   ├── shared/                  # used by several capabilities (ADR-0015)
+│   ├── shared/                  # used by several capabilities
 │   │   ├── state.py             # RegWatchState TypedDict
 │   │   ├── errors.py            # PipelineError
+│   │   ├── citations.py         # VALID_CITATION_RE
 │   │   └── llm_text.py          # text of a chat model reply
 │   │
 │   └── platform/                # infrastructure
@@ -149,7 +140,7 @@ regwatch/
 │   ├── retrieval_eval.py        # regulation/article hit rate of retrieval + rerank
 │   └── retrieval_suite.py       # retrieval gate tests (thresholds via env vars)
 │
-├── tests/                       # mirrors src/regwatch (api/, graph/, graph/nodes/, ...) plus scripts/ and evals/
+├── tests/                       # mirrors src/regwatch (one folder per capability) plus scripts/ and evals/
 ├── .github/workflows/           # health-check (lint + tests) and eval-gate
 │
 ├── migrations/
@@ -191,7 +182,7 @@ regwatch/
 |---|---|---|
 | `ANTHROPIC_API_KEY` | ✅ | Analysis + Vision |
 | `OPENAI_API_KEY` | ✅ | Embeddings + Judge |
-| `LANGFUSE_PUBLIC_KEY` | ❌ | Observability and prompt versioning (needs both keys; the prompt falls back to `src/regwatch/prompts.py`) |
+| `LANGFUSE_PUBLIC_KEY` | ❌ | Observability and prompt versioning (needs both keys; the prompt falls back to `src/regwatch/analysis/prompts.py`) |
 | `LANGFUSE_SECRET_KEY` | ❌ | Same as above |
 | `LANGFUSE_HOST` | ❌ | LangFuse endpoint (default `https://cloud.langfuse.com`) |
 | `DATABASE_URL` | ✅ | PostgreSQL connection string |

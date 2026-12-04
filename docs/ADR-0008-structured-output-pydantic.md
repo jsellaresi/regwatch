@@ -41,5 +41,5 @@ state and routes to a safe end, instead of propagating the exception.
 
 ## References
 
-- Code: `src/regwatch/graph/schemas.py`, `src/regwatch/graph/nodes/analyze_compliance.py`, `src/regwatch/graph/nodes/agent_judge.py`.
+- Code: `src/regwatch/analysis/schemas.py`, `src/regwatch/analysis/analyze_compliance.py`, `src/regwatch/analysis/agent_judge.py`.
 - Course: Block 4 (parsers), Block 7 (consistent evals).

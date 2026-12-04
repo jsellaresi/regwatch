@@ -3,7 +3,7 @@ import json
 from fastapi import HTTPException
 from langchain_core.messages import HumanMessage, SystemMessage
 
-from regwatch.graph.nodes.guardrails import find_injection
+from regwatch.guardrails import find_injection
 
 MAX_QUESTION_CHARS = 1000
 
