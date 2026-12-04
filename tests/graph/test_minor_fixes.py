@@ -6,7 +6,7 @@ from pathlib import Path
 from langgraph.checkpoint.memory import MemorySaver
 
 from regwatch.graph.builder import create_regwatch_graph
-from regwatch.graph.nodes.memory import _gap_keys, gap_key
+from regwatch.memory.episodes import _gap_keys, gap_key
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 ct = importlib.import_module("regwatch.graph.nodes.create_tickets")

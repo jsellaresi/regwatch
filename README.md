@@ -93,16 +93,16 @@ regwatch/
 ├── src/regwatch/                # the installable package
 │   ├── prompts.py               # analyzer system prompt (Langfuse registration and local fallback)
 │   ├── retriever.py             # hybrid pgvector + BM25 singleton
-│   ├── document_store.py        # transient in-memory PDF bytes keyed by sha256
-│   ├── ingestion.py             # load the PDF corpus into pgvector (CLI: scripts/ingest_regulations.py)
-│   ├── cache_invalidation.py
+│   │
+│   ├── ingestion/               # load the PDF corpus into pgvector (CLI: scripts/ingest_regulations.py)
+│   ├── document_intake/         # extraction.py (digital pages + Vision), store.py (transient PDF bytes keyed by sha256)
+│   ├── caching/                 # cache.py (check_cache / write_cache), invalidation.py
+│   ├── memory/                  # episodes.py: episodic gap tracking and diff
 │   │
 │   ├── graph/
 │   │   ├── schemas.py           # Gap, GapReport, JudgeScores (Pydantic)
 │   │   ├── builder.py           # StateGraph wiring + get_graph() singleton
 │   │   └── nodes/               # one file per node
-│   │       ├── cache.py         # check_cache / write_cache
-│   │       ├── multimodal_extract.py
 │   │       ├── guardrails.py    # input + output guardrails
 │   │       ├── retrieve_regulations.py
 │   │       ├── rerank.py        # Cohere Rerank / BGE local
@@ -110,7 +110,6 @@ regwatch/
 │   │       ├── analyze_compliance.py
 │   │       ├── agent_judge.py   # GPT-4o judge
 │   │       ├── human_review.py  # interrupt() HITL (human_review_checkpoint)
-│   │       ├── memory.py        # episodic gap tracking
 │   │       ├── format_report.py
 │   │       └── create_tickets.py  # deterministic JIRA
 │   │
@@ -240,7 +239,7 @@ The manual, owner-only `Register Prompt (staging)` workflow uses the same `evals
 - **Guardrails** rely on finite pattern lists (Spanish and English injections, DNI/NIE/IBAN/card/SSN) plus an LLM check; paraphrased attacks depend on the LLM check alone. Company tax IDs are not redacted.
 - **Enrichment adds little.** The EUR-Lex amendments tool does not work: EUR-Lex answers automated requests with `202` and a WAF challenge (checked 2026-12-01), so the tool fails loudly instead of reporting "no amendments"; web search only works with `TAVILY_API_KEY`. Without it the enrichment step runs but contributes nothing to the report.
 - **Uploads** are limited to PDFs up to `MAX_UPLOAD_MB`; a file with a valid header but a corrupt body fails inside extraction.
-- **Uploaded PDFs live in process memory** (`src/regwatch/document_store.py`) between upload and extraction, so an API restart in that window fails that run with an "upload it again" error.
+- **Uploaded PDFs live in process memory** (`src/regwatch/document_intake/store.py`) between upload and extraction, so an API restart in that window fails that run with an "upload it again" error.
 - **Windows:** `psycopg` async cannot use asyncio's default `ProactorEventLoop`, so the connection pool times out. Run the stack with Docker (Linux) or WSL.
 - **Evals.** The golden dataset has 17 synthetic cases (13 with an expected gap). Its legal labels have not been reviewed by a lawyer, citations are scored at article level, and the precision/recall (`0.85`/`0.80`) and retrieval (`RETRIEVAL_MIN_REGULATION_HIT`, `RETRIEVAL_MIN_ARTICLE_HIT`) thresholds are provisional until calibrated over several real runs. One case can fit more than one article (the identity-verification case fits Art. 11, 13 and 14 of the 4AMLD), so a miss can be a labelling question rather than a defect.
 - **Article attribution of chunks** relies on the "Artículo N" headers found at ingestion, so a cross-reference that starts a line can be tagged with the wrong article. Recitals and annexes carry no article and are left out of the rerank.

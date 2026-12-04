@@ -6,11 +6,11 @@ import pytest
 from fastapi.testclient import TestClient
 
 from regwatch.platform import config
-from regwatch import document_store
+from regwatch.document_intake import store as document_store
 from regwatch.api import main
 from regwatch.shared.errors import PipelineError
 
-extract_mod = importlib.import_module("regwatch.graph.nodes.multimodal_extract")
+extract_mod = importlib.import_module("regwatch.document_intake.extraction")
 guard_mod = importlib.import_module("regwatch.graph.nodes.guardrails")
 judge_mod = importlib.import_module("regwatch.graph.nodes.agent_judge")
 retrieve_mod = importlib.import_module("regwatch.graph.nodes.retrieve_regulations")

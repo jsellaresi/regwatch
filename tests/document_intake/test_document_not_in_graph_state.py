@@ -5,10 +5,10 @@ from typing import get_type_hints
 
 import pytest
 
-from regwatch import document_store
+from regwatch.document_intake import store as document_store
 from regwatch.shared.state import RegWatchState
 
-mx = importlib.import_module("regwatch.graph.nodes.multimodal_extract")
+mx = importlib.import_module("regwatch.document_intake.extraction")
 
 
 def test_state_no_longer_carries_pdf_bytes_or_page_images():

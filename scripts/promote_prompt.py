@@ -2,7 +2,7 @@ import argparse
 import logging
 
 from regwatch.platform.config import get_langfuse
-from regwatch.cache_invalidation import invalidate_analysis_cache
+from regwatch.caching import invalidate_analysis_cache
 
 logger = logging.getLogger(__name__)
 

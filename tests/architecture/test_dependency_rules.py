@@ -15,7 +15,7 @@ def _imports(package: str) -> set[tuple[str, str]]:
     for path in (PACKAGE / package).rglob("*.py"):
         for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
             if isinstance(node, ast.ImportFrom) and node.module and node.level == 0:
-                names = [node.module] + [f"{node.module}.{a.name}" for a in node.names]
+                names = [f"regwatch.{a.name}" for a in node.names] if node.module == "regwatch" else [node.module]
             elif isinstance(node, ast.Import):
                 names = [a.name for a in node.names]
             else:

@@ -46,7 +46,7 @@ negative" in compliance.
 
 Fixed by splitting the document into queries per section/clause with `RecursiveCharacterTextSplitter`
 (separators `"\nSección"`, `"\nSection"`, `"\nCláusula"`, `"\nClause"`, `"\n\n"`, `"\n"` — the same package
-`src/regwatch/ingestion.py` already uses to chunk the corpus's regulations), invoking
+`src/regwatch/ingestion/loader.py` already uses to chunk the corpus's regulations), invoking
 `get_hybrid_retriever().invoke(query)` once per section (cap of `MAX_SECTIONS = 8` for cost/latency), and
 deduplicating the combined result by `(regulation, content)`. A document that fits in a single query
 (`<= 2,000` characters) still makes exactly one retrieval call — behaviour unchanged for short documents.

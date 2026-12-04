@@ -11,7 +11,7 @@ import psycopg
 import pytest
 from langchain_core.documents import Document
 
-from regwatch import ingestion as ing
+from regwatch.ingestion import loader as ing
 
 TEST_DB_URL = os.getenv("REGWATCH_TEST_DATABASE_URL")
 
@@ -96,7 +96,7 @@ def test_hnsw_index_is_created_and_used_for_similarity_search(live_db):
 def test_cache_invalidation_works_on_the_schema_the_migrations_build(live_db, monkeypatch):
     # The eval gate once crashed during ingestion because it only enabled pgvector and
     # never applied the migrations, so `DELETE FROM analysis_cache` hit a missing table.
-    from regwatch import cache_invalidation
+    from regwatch.caching import invalidation as cache_invalidation
     repo = Path(__file__).resolve().parents[2]
     scripts = [repo / "docker" / "init-db.sql", *sorted((repo / "migrations").glob("*.sql"))]
     with psycopg.connect(live_db, autocommit=True) as conn:

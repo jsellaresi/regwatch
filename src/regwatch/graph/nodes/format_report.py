@@ -2,7 +2,7 @@ import logging
 
 from langfuse import observe
 from regwatch.shared.state import RegWatchState
-from regwatch.graph.nodes.memory import diff_with_memory
+from regwatch.memory import diff_with_memory
 
 logger = logging.getLogger(__name__)
 

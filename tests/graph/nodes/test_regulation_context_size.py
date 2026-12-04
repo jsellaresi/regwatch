@@ -5,7 +5,7 @@ from langchain_core.runnables import RunnableLambda
 
 from regwatch.platform import config
 from regwatch.graph.schemas import GapReport, JudgeSubScores
-from regwatch.ingestion import CHUNK_SIZE
+from regwatch.ingestion.loader import CHUNK_SIZE
 
 rerank_mod = importlib.import_module("regwatch.graph.nodes.rerank")
 analyze_mod = importlib.import_module("regwatch.graph.nodes.analyze_compliance")

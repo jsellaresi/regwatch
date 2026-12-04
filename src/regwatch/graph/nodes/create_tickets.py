@@ -2,7 +2,7 @@ import logging
 
 from langfuse import observe
 from regwatch.shared.state import RegWatchState
-from regwatch.graph.nodes.memory import gap_key
+from regwatch.memory import gap_key
 from regwatch.tools.regulation_tools import create_jira_ticket
 from regwatch.platform.config import JIRA_ENABLED
 

@@ -16,7 +16,7 @@ from regwatch.shared.errors import PipelineError
 from regwatch.api.chat import build_chat_messages, validate_question
 from regwatch.api.interrupts import extract_interrupt_payload
 from regwatch.api.security import read_pdf_upload, require_api_key
-from regwatch import document_store
+from regwatch.document_intake import store as document_store
 from regwatch.retriever import refresh_hybrid_retriever
 from regwatch.ingestion import ingest_regulation, REGULATIONS
 
