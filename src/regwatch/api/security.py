@@ -3,7 +3,7 @@ import os
 
 from fastapi import Header, HTTPException, UploadFile
 
-from regwatch import config
+from regwatch.platform import config
 MAX_UPLOAD_BYTES = int(os.getenv("MAX_UPLOAD_MB", "20")) * 1024 * 1024
 PDF_MAGIC = b"%PDF-"
 

@@ -2,13 +2,13 @@ import re
 
 import pytest
 from langchain_anthropic import ChatAnthropic
-from regwatch.config import MODEL_ANALYZER
+from regwatch.platform.config import MODEL_ANALYZER
 from evals.golden_dataset import GOLDEN_CASES
 from regwatch.graph.schemas import GapReport, VALID_CITATION_RE
 from regwatch.graph.nodes import rerank, retrieve_regulations
 from regwatch.graph.nodes.analyze_compliance import build_analyzer_messages
 from evals.retrieval_eval import score_retrieval
-from regwatch.config import get_langfuse
+from regwatch.platform.config import get_langfuse
 
 MIN_PRECISION = 0.85
 MIN_RECALL = 0.80

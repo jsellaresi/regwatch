@@ -6,7 +6,7 @@ from typing import get_type_hints
 import pytest
 
 from regwatch import document_store
-from regwatch.graph.state import RegWatchState
+from regwatch.shared.state import RegWatchState
 
 mx = importlib.import_module("regwatch.graph.nodes.multimodal_extract")
 

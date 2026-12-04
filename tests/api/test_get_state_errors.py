@@ -1,4 +1,4 @@
-from regwatch import config
+from regwatch.platform import config
 from fastapi.testclient import TestClient
 
 from regwatch.api import main

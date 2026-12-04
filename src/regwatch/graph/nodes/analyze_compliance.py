@@ -1,12 +1,12 @@
 import logging
 
 from langchain_anthropic import ChatAnthropic
-from regwatch.config import MODEL_ANALYZER, REG_CONTEXT_CHARS
+from regwatch.platform.config import MODEL_ANALYZER, REG_CONTEXT_CHARS
 from langchain_core.messages import SystemMessage, HumanMessage
 from langfuse import observe
-from regwatch.graph.state import RegWatchState
+from regwatch.shared.state import RegWatchState
 from regwatch.graph.schemas import GapReport
-from regwatch.config import get_langfuse, langfuse_configured
+from regwatch.platform.config import get_langfuse, langfuse_configured
 from regwatch.prompts import ANALYZER_PROMPT
 
 logger = logging.getLogger(__name__)

@@ -44,7 +44,7 @@ it once per ingested regulation has no relevant cost.
 
 `PGVector` also creates the `embedding` column as an untyped `vector`, and pgvector cannot index a column without
 dimensions (`column does not have dimensions`). `_ensure_hnsw_index()` therefore first types the column
-(`ALTER TABLE ... ALTER COLUMN embedding TYPE vector(1536)`, `EMBEDDING_DIMENSIONS` in `src/regwatch/config.py`) when it is still
+(`ALTER TABLE ... ALTER COLUMN embedding TYPE vector(1536)`, `EMBEDDING_DIMENSIONS` in `src/regwatch/platform/config.py`) when it is still
 untyped. This was found by running the code against a real Postgres: string-level tests of the SQL did not catch it.
 
 **2. Relational indexes (B-tree):**

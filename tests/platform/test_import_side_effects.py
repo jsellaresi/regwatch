@@ -52,7 +52,7 @@ def _run(code: str, env: dict) -> subprocess.CompletedProcess:
 
 def test_config_import_does_not_require_database_or_langfuse():
     result = _run(
-        "from regwatch import config; print(config.DATABASE_URL)",
+        "from regwatch.platform import config; print(config.DATABASE_URL)",
         env={"ANTHROPIC_API_KEY": "x", "OPENAI_API_KEY": "x"},
     )
     assert result.returncode == 0, result.stderr
@@ -60,7 +60,7 @@ def test_config_import_does_not_require_database_or_langfuse():
 
 def test_config_validate_required_still_fails_fast_when_missing():
     result = _run(
-        "from regwatch import config; config.validate_required()",
+        "from regwatch.platform import config; config.validate_required()",
         env={"ANTHROPIC_API_KEY": "x", "OPENAI_API_KEY": "x"},
     )
     assert result.returncode != 0

@@ -8,7 +8,7 @@ same pool instead of each opening (and, before this fix, leaking — psycopg2's
 
 import logging
 
-from regwatch.config import DATABASE_URL
+from regwatch.platform.config import DATABASE_URL
 
 logger = logging.getLogger(__name__)
 

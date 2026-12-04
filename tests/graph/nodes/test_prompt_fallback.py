@@ -3,7 +3,7 @@ import types
 
 import pytest
 
-from regwatch import config
+from regwatch.platform import config
 from regwatch.prompts import ANALYZER_PROMPT
 
 analyze_mod = importlib.import_module("regwatch.graph.nodes.analyze_compliance")

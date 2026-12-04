@@ -20,7 +20,7 @@ import logging
 
 import pytest
 
-import regwatch.observability.tracing as tracing
+import regwatch.platform.observability.tracing as tracing
 
 
 class FakeLangfuse:
@@ -96,6 +96,6 @@ def test_agent_judge_calls_log_judge_scores():
     # line of wiring.
     from pathlib import Path
 
-    source = (Path(__file__).resolve().parents[2] / "src" / "regwatch" / "graph" / "nodes" / "agent_judge.py").read_text(encoding="utf-8")
-    assert "from regwatch.observability.tracing import log_judge_scores" in source
+    source = (Path(__file__).resolve().parents[3] / "src" / "regwatch" / "graph" / "nodes" / "agent_judge.py").read_text(encoding="utf-8")
+    assert "from regwatch.platform.observability.tracing import log_judge_scores" in source
     assert "log_judge_scores(result)" in source
