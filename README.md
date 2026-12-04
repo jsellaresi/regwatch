@@ -138,7 +138,7 @@ regwatch/
 │   ├── retrieval_eval.py        # regulation/article hit rate of retrieval + rerank
 │   └── retrieval_suite.py       # retrieval gate tests (thresholds via env vars)
 │
-├── tests/                       # unit, graph-wiring and live-Postgres tests
+├── tests/                       # mirrors the code: api/, graph/, graph/nodes/, scripts/, tools/, evals/, ...
 ├── .github/workflows/           # health-check (lint + tests) and eval-gate
 │
 ├── observability/
@@ -211,8 +211,8 @@ Four layers, from cheapest to most realistic:
 | Layer | What it checks | Needs |
 |---|---|---|
 | Unit tests (`tests/`) | Regexes, routing functions, SQL strings, config, security helpers | nothing |
-| Graph wiring (`tests/test_graph_wiring.py`) | The real compiled graph with scripted fakes for LLMs, DB and Langfuse: retries, escalation to human review, blocking, cache short-circuit, PII redaction reaching the prompt | nothing |
-| Live Postgres (`tests/test_live_*.py`) | Re-ingestion, HNSW index and the hybrid retriever against a real pgvector database, with fake embeddings | `REGWATCH_TEST_DATABASE_URL` pointing at a disposable database whose name contains `test` (skipped otherwise; the health-check workflow provides one) |
+| Graph wiring (`tests/graph/test_graph_wiring.py`) | The real compiled graph with scripted fakes for LLMs, DB and Langfuse: retries, escalation to human review, blocking, cache short-circuit, PII redaction reaching the prompt | nothing |
+| Live Postgres (`tests/scripts/test_live_postgres.py`, `tests/evals/test_live_retrieval.py`) | Re-ingestion, HNSW index and the hybrid retriever against a real pgvector database, with fake embeddings | `REGWATCH_TEST_DATABASE_URL` pointing at a disposable database whose name contains `test` (skipped otherwise; the health-check workflow provides one) |
 | Eval gate (`evals/`) | Analyzer precision/recall and retrieval hit rate with real models | API keys, the ingested corpus |
 
 CI runs lint and the first three layers on every push and pull request to `main` (`.github/workflows/health-check.yml`); the eval gate (`.github/workflows/eval_gate.yml`) ingests the corpus into a pgvector service, runs both eval suites and, only if they pass, promotes the staged prompt.

@@ -1,6 +1,6 @@
 from pathlib import Path
 
-ENV_EXAMPLE = Path(__file__).resolve().parent.parent / ".env.example"
+ENV_EXAMPLE = Path(__file__).resolve().parents[2] / ".env.example"
 
 
 def test_env_example_has_no_inline_comments():

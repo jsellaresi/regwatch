@@ -23,7 +23,7 @@ to confirm the source no longer wires ensure_prompts() into the app.
 import inspect
 from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
+REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
 def test_api_main_source_no_longer_references_ensure_prompts():

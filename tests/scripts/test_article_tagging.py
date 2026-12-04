@@ -6,7 +6,7 @@ from langchain_community.document_loaders import PDFPlumberLoader
 
 from scripts.ingest_regulations import split_into_chunks, tag_articles
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
+REPO_ROOT = Path(__file__).resolve().parents[2]
 retrieve_mod = importlib.import_module("graph.nodes.retrieve_regulations")
 
 

@@ -22,7 +22,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
+REPO_ROOT = Path(__file__).resolve().parents[2]
 TIMEOUT_SECONDS = 90  # generous headroom over the ~15-20s cold import time.
 # Observed flaky at 30s when run as part of the full suite (system under
 # load from other tests' own subprocess spawns) rather than in isolation —

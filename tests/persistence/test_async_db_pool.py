@@ -23,7 +23,7 @@ order), only sync-vs-async and connection-sourcing changed.
 import inspect
 from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
+REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
 def test_db_module_provides_a_lazy_singleton_pool():

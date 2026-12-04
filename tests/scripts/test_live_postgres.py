@@ -98,7 +98,7 @@ def test_cache_invalidation_works_on_the_schema_the_migrations_build(live_db, mo
     # never applied the migrations, so `DELETE FROM analysis_cache` hit a missing table.
     import cache_invalidation
 
-    repo = Path(__file__).resolve().parent.parent
+    repo = Path(__file__).resolve().parents[2]
     scripts = [repo / "docker" / "init-db.sql", *sorted((repo / "migrations").glob("*.sql"))]
     with psycopg.connect(live_db, autocommit=True) as conn:
         conn.execute("DROP TABLE IF EXISTS analysis_cache, policy_episodes")

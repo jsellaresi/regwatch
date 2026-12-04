@@ -8,7 +8,7 @@ from evals.retrieval_eval import expected_article, expected_regulation
 from graph.schemas import VALID_CITATION_RE
 from scripts.ingest_regulations import REGULATIONS, split_into_chunks
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
+REPO_ROOT = Path(__file__).resolve().parents[2]
 PDF_BY_REGULATION = {name: REPO_ROOT / pdf_path for pdf_path, name, *_ in REGULATIONS}
 RISK_LEVELS = {"HIGH", "MEDIUM", "LOW"}
 

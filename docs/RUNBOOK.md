@@ -268,7 +268,7 @@ Suggested structure in `tests/` to cover the §4 map deterministically (mocking 
 depend on external services):
 
 ```python
-# tests/test_paths.py  (skeleton)
+# tests/graph/test_paths.py  (skeleton)
 from langgraph.checkpoint.memory import MemorySaver
 import document_store
 from graph.builder import create_regwatch_graph

@@ -5,7 +5,7 @@ the new model IDs, and the real analyzer would have failed the same way.
 import ast
 from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
+REPO_ROOT = Path(__file__).resolve().parents[2]
 SKIPPED_DIRS = {".venv", "node_modules", ".git", "tests", "regwatch.egg-info", "dist"}
 REJECTED_PARAMS = {"temperature", "top_p", "top_k"}
 

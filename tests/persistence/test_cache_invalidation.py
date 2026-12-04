@@ -19,7 +19,7 @@ from pathlib import Path
 
 from cache_invalidation import INVALIDATE_ANALYSIS_CACHE_SQL, invalidate_analysis_cache
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
+REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
 def test_invalidation_sql_clears_the_whole_cache_table():
