@@ -11,7 +11,7 @@ from types import SimpleNamespace
 
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, ToolMessage
 
-enrich = importlib.import_module("graph.nodes.enrich_agent")
+enrich = importlib.import_module("regwatch.graph.nodes.enrich_agent")
 
 DOCUMENT = "Política de retención: los datos se conservan de forma indefinida."
 

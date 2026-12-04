@@ -3,9 +3,9 @@ from fastapi import HTTPException
 from fastapi.testclient import TestClient
 from langchain_core.messages import HumanMessage, SystemMessage
 
-import config
-from api import chat, main
-from graph.nodes.guardrails import find_injection
+from regwatch import config
+from regwatch.api import chat, main
+from regwatch.graph.nodes.guardrails import find_injection
 
 
 def test_find_injection_detects_known_pattern_and_ignores_normal_text():

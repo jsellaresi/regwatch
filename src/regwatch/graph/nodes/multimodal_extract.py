@@ -2,15 +2,14 @@ import logging
 import fitz
 import base64
 from langchain_anthropic import ChatAnthropic
-from config import MODEL_VISION
+from regwatch.config import MODEL_VISION
 from langchain_core.messages import HumanMessage
 from langfuse import observe
-from config import get_langfuse, langfuse_configured
-from graph.errors import PipelineError
-from graph.llm_text import message_text
-from graph.state import RegWatchState
-import document_store
-
+from regwatch.config import get_langfuse, langfuse_configured
+from regwatch.graph.errors import PipelineError
+from regwatch.graph.llm_text import message_text
+from regwatch.graph.state import RegWatchState
+from regwatch import document_store
 logger = logging.getLogger(__name__)
 
 _llm_vision = None

@@ -32,11 +32,11 @@ def test_adr_0003_documents_the_implemented_decomposition_approach():
 
 def test_adr_0003_mentions_the_real_module_it_describes():
     text = _adr_0003_text()
-    assert "graph/nodes/retrieve_regulations.py" in text
+    assert "src/regwatch/graph/nodes/retrieve_regulations.py" in text
 
 
 def test_retrieve_regulations_source_matches_what_the_adr_describes():
-    retrieve_source = (REPO_ROOT / "graph" / "nodes" / "retrieve_regulations.py").read_text(encoding="utf-8")
+    retrieve_source = (REPO_ROOT / "src" / "regwatch" / "graph" / "nodes" / "retrieve_regulations.py").read_text(encoding="utf-8")
     assert "RecursiveCharacterTextSplitter" in retrieve_source
     assert "_split_into_queries" in retrieve_source
     assert "_dedup" in retrieve_source

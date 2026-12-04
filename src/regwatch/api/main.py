@@ -9,16 +9,16 @@ from fastapi.responses import JSONResponse
 from sse_starlette.sse import EventSourceResponse
 from langgraph.types import Command
 from langchain_openai import ChatOpenAI
-import config
-from config import MODEL_CHAT
-from graph import get_graph, init_graph
-from graph.errors import PipelineError
-from api.chat import build_chat_messages, validate_question
-from api.interrupts import extract_interrupt_payload
-from api.security import read_pdf_upload, require_api_key
-import document_store
-from retriever import refresh_hybrid_retriever
-from scripts.ingest_regulations import ingest_regulation, REGULATIONS
+from regwatch import config
+from regwatch.config import MODEL_CHAT
+from regwatch.graph import get_graph, init_graph
+from regwatch.graph.errors import PipelineError
+from regwatch.api.chat import build_chat_messages, validate_question
+from regwatch.api.interrupts import extract_interrupt_payload
+from regwatch.api.security import read_pdf_upload, require_api_key
+from regwatch import document_store
+from regwatch.retriever import refresh_hybrid_retriever
+from regwatch.ingestion import ingest_regulation, REGULATIONS
 
 logging.basicConfig(
     level=logging.INFO,

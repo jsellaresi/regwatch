@@ -4,8 +4,8 @@ import pytest
 from fastapi import HTTPException, UploadFile
 from fastapi.testclient import TestClient
 
-import config
-from api import main, security
+from regwatch import config
+from regwatch.api import main, security
 
 
 def _upload(data: bytes) -> UploadFile:

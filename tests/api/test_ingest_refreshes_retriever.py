@@ -1,8 +1,8 @@
 import asyncio
 import json
 
-import retriever
-from api import main
+from regwatch import retriever
+from regwatch.api import main
 
 
 def _drain_ingest(monkeypatch, ingest_fn):

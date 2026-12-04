@@ -1,8 +1,8 @@
 import argparse
 import logging
 
-from config import get_langfuse
-from cache_invalidation import invalidate_analysis_cache
+from regwatch.config import get_langfuse
+from regwatch.cache_invalidation import invalidate_analysis_cache
 
 logger = logging.getLogger(__name__)
 
@@ -23,8 +23,7 @@ def promote_prompt(from_label: str, to_label: str):
 
 
 def main():
-    import config
-
+    from regwatch import config
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     config.validate_required()
     config.require_langfuse()

@@ -13,14 +13,14 @@ from langchain_core.runnables import RunnableLambda
 from langgraph.checkpoint.memory import MemorySaver
 from langgraph.types import Command
 
-from graph.schemas import Gap, GapReport, JudgeSubScores
+from regwatch.graph.schemas import Gap, GapReport, JudgeSubScores
 
-builder = importlib.import_module("graph.builder")
-analyze_mod = importlib.import_module("graph.nodes.analyze_compliance")
-guard_mod = importlib.import_module("graph.nodes.guardrails")
-judge_mod = importlib.import_module("graph.nodes.agent_judge")
-format_mod = importlib.import_module("graph.nodes.format_report")
-tickets_mod = importlib.import_module("graph.nodes.create_tickets")
+builder = importlib.import_module("regwatch.graph.builder")
+analyze_mod = importlib.import_module("regwatch.graph.nodes.analyze_compliance")
+guard_mod = importlib.import_module("regwatch.graph.nodes.guardrails")
+judge_mod = importlib.import_module("regwatch.graph.nodes.agent_judge")
+format_mod = importlib.import_module("regwatch.graph.nodes.format_report")
+tickets_mod = importlib.import_module("regwatch.graph.nodes.create_tickets")
 
 
 def _gap(ref):

@@ -17,7 +17,7 @@ runs against a live Postgres.
 import inspect
 from pathlib import Path
 
-from cache_invalidation import INVALIDATE_ANALYSIS_CACHE_SQL, invalidate_analysis_cache
+from regwatch.cache_invalidation import INVALIDATE_ANALYSIS_CACHE_SQL, invalidate_analysis_cache
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
@@ -46,15 +46,14 @@ def test_promote_prompt_invalidates_cache_only_when_promoting_to_production():
 
 
 def test_ingest_regulation_invalidates_cache_after_ingestion():
-    source = (REPO_ROOT / "scripts" / "ingest_regulations.py").read_text(encoding="utf-8")
+    source = (REPO_ROOT / "src" / "regwatch" / "ingestion.py").read_text(encoding="utf-8")
     ingest_start = source.index("def ingest_regulation(")
     ingest_body = source[ingest_start:source.index("\ndef main")]
     assert "invalidate_analysis_cache" in ingest_body
 
 
 def test_invalidate_analysis_cache_commits_and_closes_the_connection(monkeypatch):
-    import cache_invalidation
-
+    from regwatch import cache_invalidation
     events = []
 
     class Cursor:

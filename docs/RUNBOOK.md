@@ -17,7 +17,7 @@ References: architecture decisions in [`docs/`](README.md).
   - `ANTHROPIC_API_KEY` — analysis + Vision (required).
   - `OPENAI_API_KEY` — embeddings + judge (required).
   - `REGWATCH_API_KEY` — any secret you choose; the API refuses to start without it (required).
-  - `LANGFUSE_PUBLIC_KEY` / `LANGFUSE_SECRET_KEY` / `LANGFUSE_HOST` — observability and prompt versioning (optional; without the keys the bundled `prompts.py` prompt is used). The eval gate and `register_prompts` do require them.
+  - `LANGFUSE_PUBLIC_KEY` / `LANGFUSE_SECRET_KEY` / `LANGFUSE_HOST` — observability and prompt versioning (optional; without the keys the bundled `src/regwatch/prompts.py` prompt is used). The eval gate and `register_prompts` do require them.
   - `COHERE_API_KEY` — reranking (optional; without it the local BGE reranker is used).
   - `JIRA_API_TOKEN` — ticket creation (optional for testing; see "no-JIRA mode" below).
 - The 5 regulatory PDFs are already in [`data/`](../data/) (GDPR, MiFID II, 4/5/6 AMLD).
@@ -70,7 +70,7 @@ psql ... -f migrations/002_memory.sql
 uv sync
 uv run python -m scripts.ingest_regulations
 uv run python -m scripts.register_prompts
-uv run uvicorn api.main:app --reload --port 8000
+uv run uvicorn regwatch.api.main:app --reload --port 8000
 
 # 3. Frontend
 cd frontend && npm install && npm run dev   # → http://localhost:5173
@@ -128,7 +128,7 @@ curl -X POST http://localhost:8000/analyze \
 
 ## 4. Product path map
 
-The graph (see `graph/builder.py`) has **conditional branches, loops and a human checkpoint**.
+The graph (see `src/regwatch/graph/builder.py`) has **conditional branches, loops and a human checkpoint**.
 These are **all** the paths to test:
 
 | # | Path | How it is triggered | Expected result |
@@ -235,7 +235,7 @@ curl -s -X POST -H "X-API-Key: $REGWATCH_API_KEY" localhost:8000/resume -F "thre
 curl -s -X POST -H "X-API-Key: $REGWATCH_API_KEY" localhost:8000/resume -F "thread_id=pol-mem:policy_retencion.pdf" -F "decision=reject"  | jq .
 ```
 
-> The `thread_id` is `"{policy_id}:{file_name}"` (see `api/main.py`).
+> The `thread_id` is `"{policy_id}:{file_name}"` (see `src/regwatch/api/main.py`).
 
 ### 5.7 Streaming and chat (C21, C22)
 

@@ -4,10 +4,10 @@ from types import SimpleNamespace
 
 from langchain_community.document_loaders import PDFPlumberLoader
 
-from scripts.ingest_regulations import split_into_chunks, tag_articles
+from regwatch.ingestion import split_into_chunks, tag_articles
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-retrieve_mod = importlib.import_module("graph.nodes.retrieve_regulations")
+retrieve_mod = importlib.import_module("regwatch.graph.nodes.retrieve_regulations")
 
 
 def _chunks(*texts):

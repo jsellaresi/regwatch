@@ -41,23 +41,14 @@ dev = [
     "pyyaml",
 ]
 
-# Optional console commands: `uv run regwatch-ingest`, etc.
-[project.scripts]
-regwatch-ingest = "scripts.ingest_regulations:main"
-regwatch-register-prompts = "scripts.register_prompts:main"
-
 [build-system]
 requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
-# Flat layout: loose modules at the root + automatically discovered packages.
-# Declaring the build-system makes the project installable, so `uv sync` installs it in
-# editable mode and `from graph.nodes import ...` resolves from anywhere (tests, scripts, Docker).
-[tool.setuptools]
-py-modules = ["config", "retriever", "cache_invalidation", "db", "document_store", "prompts"]
-
+# src layout: the package lives in src/regwatch; `uv sync` installs it in editable mode.
+# scripts/ and evals/ are run from the repo root (`python -m scripts.x`).
 [tool.setuptools.packages.find]
-include = ["graph*", "tools*", "observability*", "evals*", "scripts*", "api*"]
+where = ["src"]
 
 [tool.ruff]
 target-version = "py312"
@@ -65,3 +56,4 @@ line-length = 120
 
 [tool.pytest.ini_options]
 testpaths = ["tests", "evals"]
+pythonpath = ["."]

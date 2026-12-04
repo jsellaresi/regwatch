@@ -27,14 +27,14 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
 def test_api_main_source_no_longer_references_ensure_prompts():
-    source = (REPO_ROOT / "api" / "main.py").read_text(encoding="utf-8")
+    source = (REPO_ROOT / "src" / "regwatch" / "api" / "main.py").read_text(encoding="utf-8")
     assert "ensure_prompts" not in source
 
 
 def test_api_main_lifespan_still_validates_config_and_initializes_llm_cache():
     # Make sure removing ensure_prompts() didn't also strip the two calls
     # from an earlier fix (fix "part 1") that must still run at startup.
-    source = (REPO_ROOT / "api" / "main.py").read_text(encoding="utf-8")
+    source = (REPO_ROOT / "src" / "regwatch" / "api" / "main.py").read_text(encoding="utf-8")
     lifespan_start = source.index("async def lifespan")
     lifespan_body = source[lifespan_start:source.index("yield", lifespan_start)]
     assert "config.validate_required()" in lifespan_body

@@ -21,8 +21,8 @@ requests.get/requests.post monkeypatched — no real network calls.
 
 import requests
 
-import tools.regulation_tools as regulation_tools
-from tools.regulation_tools import get_regulation_amendments, web_search_regulation
+import regwatch.tools.regulation_tools as regulation_tools
+from regwatch.tools.regulation_tools import get_regulation_amendments, web_search_regulation
 
 
 class FakeResponse:

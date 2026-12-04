@@ -5,16 +5,16 @@ import fitz
 import pytest
 from fastapi.testclient import TestClient
 
-import config
-import document_store
-from api import main
-from graph.errors import PipelineError
+from regwatch import config
+from regwatch import document_store
+from regwatch.api import main
+from regwatch.graph.errors import PipelineError
 
-extract_mod = importlib.import_module("graph.nodes.multimodal_extract")
-guard_mod = importlib.import_module("graph.nodes.guardrails")
-judge_mod = importlib.import_module("graph.nodes.agent_judge")
-retrieve_mod = importlib.import_module("graph.nodes.retrieve_regulations")
-rerank_mod = importlib.import_module("graph.nodes.rerank")
+extract_mod = importlib.import_module("regwatch.graph.nodes.multimodal_extract")
+guard_mod = importlib.import_module("regwatch.graph.nodes.guardrails")
+judge_mod = importlib.import_module("regwatch.graph.nodes.agent_judge")
+retrieve_mod = importlib.import_module("regwatch.graph.nodes.retrieve_regulations")
+rerank_mod = importlib.import_module("regwatch.graph.nodes.rerank")
 
 
 class _Boom:

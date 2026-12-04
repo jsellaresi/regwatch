@@ -7,12 +7,12 @@ from types import SimpleNamespace
 
 import pytest
 
-import document_store
-from graph.llm_text import message_text
-from graph.nodes import guardrails as g
+from regwatch import document_store
+from regwatch.graph.llm_text import message_text
+from regwatch.graph.nodes import guardrails as g
 from scripts.make_fixtures import build_fixtures
 
-mx = importlib.import_module("graph.nodes.multimodal_extract")
+mx = importlib.import_module("regwatch.graph.nodes.multimodal_extract")
 
 
 def _reply(content):

@@ -1,8 +1,8 @@
 import logging
 
 from langfuse import observe
-from graph.state import RegWatchState
-from graph.nodes.memory import diff_with_memory
+from regwatch.graph.state import RegWatchState
+from regwatch.graph.nodes.memory import diff_with_memory
 
 logger = logging.getLogger(__name__)
 

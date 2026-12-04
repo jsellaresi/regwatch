@@ -37,7 +37,7 @@ identical corpus and removes a per-request cost.
 - Maintaining two indexes (vector + in-memory BM25) uses somewhat more process RAM.
 - The in-memory BM25 must be rebuilt if the corpus changes (re-ingestion → restart or reload).
 
-**Query decomposition (implemented):** `graph/nodes/retrieve_regulations.py` initially used
+**Query decomposition (implemented):** `src/regwatch/graph/nodes/retrieve_regulations.py` initially used
 `extracted_text[:2000]` as the *only* query: the first 2,000 characters of the policy document, embedded
 in one go. When a policy mixes several topics (data protection, MiFID suitability, KYC/AML) in different
 sections, or when the text relevant to a gap falls after character 2,000, that text never made it into
@@ -46,7 +46,7 @@ negative" in compliance.
 
 Fixed by splitting the document into queries per section/clause with `RecursiveCharacterTextSplitter`
 (separators `"\nSección"`, `"\nSection"`, `"\nCláusula"`, `"\nClause"`, `"\n\n"`, `"\n"` — the same package
-`scripts/ingest_regulations.py` already uses to chunk the corpus's regulations), invoking
+`src/regwatch/ingestion.py` already uses to chunk the corpus's regulations), invoking
 `get_hybrid_retriever().invoke(query)` once per section (cap of `MAX_SECTIONS = 8` for cost/latency), and
 deduplicating the combined result by `(regulation, content)`. A document that fits in a single query
 (`<= 2,000` characters) still makes exactly one retrieval call — behaviour unchanged for short documents.
@@ -69,5 +69,5 @@ right article being dropped at the cut).
 
 ## References
 
-- Code: `retriever.py`, `graph/nodes/retrieve_regulations.py`.
+- Code: `src/regwatch/retriever.py`, `src/regwatch/graph/nodes/retrieve_regulations.py`.
 - Course: Block 11 (RAG), Block 12 (Advanced RAG: hybrid retrieval).

@@ -12,7 +12,7 @@ PregelTask / Interrupt objects — this function only needs `.tasks` and
 
 from types import SimpleNamespace
 
-from api.interrupts import extract_interrupt_payload
+from regwatch.api.interrupts import extract_interrupt_payload
 
 
 def _interrupt(value=None):

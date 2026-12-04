@@ -1,6 +1,6 @@
 import importlib
 
-rerank_mod = importlib.import_module("graph.nodes.rerank")
+rerank_mod = importlib.import_module("regwatch.graph.nodes.rerank")
 
 
 def _reg(content, articles=None, regulation="4AMLD"):

@@ -14,8 +14,8 @@ requests.post monkeypatched — no live JIRA instance involved.
 
 import requests
 
-import tools.regulation_tools as regulation_tools
-from tools.regulation_tools import _to_adf, create_jira_ticket
+import regwatch.tools.regulation_tools as regulation_tools
+from regwatch.tools.regulation_tools import _to_adf, create_jira_ticket
 
 
 class FakeResponse:
