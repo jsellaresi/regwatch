@@ -4,6 +4,8 @@ Upload an internal policy PDF and get a structured gap report against GDPR, MiFI
 
 Use only synthetic documents — do not upload real policies or personal data to the external LLM services.
 
+**Not legal advice.** RegWatch is a portfolio project: its output is a draft for a human reviewer, the regulation corpus is a snapshot of EU texts, and the evaluation labels have not been reviewed by a lawyer.
+
 **Language:** the documentation and code are in English, but the product itself works in Spanish — the regulation corpus (EU texts in Spanish), the analysis prompts, the guardrail and error messages and the UI are Spanish by design.
 
 ## Quick Start
@@ -25,7 +27,7 @@ docker compose exec api python -m scripts.make_fixtures --out /tmp/fixtures
 docker compose cp api:/tmp/fixtures ./fixtures
 ```
 
-Prerequisites: Docker with Compose v2, an Anthropic and an OpenAI API key. [Langfuse](https://langfuse.com) is optional: without it the analyzer uses the prompt bundled in `src/regwatch/analysis/prompts.py` (reported as `prompt_version: "local"`) and nothing is traced; with it, the prompt is versioned there and the eval gate can promote it. `REGWATCH_API_KEY` is any secret you choose: the API refuses to start without it and the UI asks for it on load. Without `COHERE_API_KEY` the first analysis downloads a local reranker (about 2 GB) into the `hf_cache` volume, so it is slow once.
+Prerequisites: Docker with Compose v2, an Anthropic and an OpenAI API key. [Langfuse](https://langfuse.com) is optional: without it the analyzer uses the prompt bundled in `src/regwatch/analysis/prompts.py` (reported as `prompt_version: "local"`) and nothing is traced; with it, the prompt is versioned there and the eval gate can promote it. `REGWATCH_API_KEY` is any secret you choose: the API refuses to start without it and the UI asks for it on load. Without `COHERE_API_KEY` the first analysis downloads a local reranker (about 2 GB) into the `hf_cache` volume, so it is slow once. The local reranker runs on CPU, so a new document can take a few minutes to rerank; with `COHERE_API_KEY` that step is much faster.
 
 Open the UI, upload `fixtures/policy_retencion.pdf` and follow the pipeline.
 
@@ -222,6 +224,17 @@ The eval gate calls paid LLM APIs, so it only runs for the repository owner, on 
 
 The manual, owner-only `Register Prompt (staging)` workflow uses the same `evals` environment to register the current prompt text in Langfuse as the `staging` version that the gate evaluates.
 
+## Evaluation results
+
+Last local measurement of the analyzer against the golden dataset (17 synthetic cases, 3 runs, local prompt, real models):
+
+| Metric | Result | CI gate threshold |
+|---|---|---|
+| Precision | 0.94 (0.941 in each run) | 0.85 |
+| Recall | 0.99 | 0.80 |
+
+Citations are scored at article level. The dataset is small and its labels are the maintainer's reading of the regulations, so treat the numbers as a regression signal, not as a measure of legal accuracy (see the limitations below). The few-shot examples in the prompt do not use any article the dataset expects, so the eval does not measure text the model was shown.
+
 ## Known limitations
 
 - **Single shared API key.** No per-user identity or rate limiting, and any `thread_id` can be read with the key.
@@ -247,7 +260,7 @@ Built as the final project of an AI Engineering master's program.
 
 - **[docs/GETTING-STARTED.md](docs/GETTING-STARTED.md)** — setup, first run, how to use the UI (start here)
 - **[RUNBOOK.md](docs/RUNBOOK.md)** — exhaustive testing paths, fixtures, curl examples
-- **[docs/](docs/README.md)** — 14 Architecture Decision Records (the *why* behind each design choice)
+- **[docs/](docs/README.md)** — 15 Architecture Decision Records (the *why* behind each design choice)
 
 | ADR | Decision |
 |---|---|
