@@ -47,6 +47,10 @@ For full setup instructions, local development without Docker, and how to test a
 
 Captured from the running Docker stack with the synthetic fixtures in `fixtures/` (see `scripts/make_fixtures.py`). The UI is in Spanish by design.
 
+**Demo** — `policy_pii.pdf` goes through the pipeline and pauses for human review; the analyst approves the report:
+
+![Screen recording of policy_pii.pdf running through the pipeline and being approved in the human review panel](docs/images/demo-pii-review.gif)
+
 **Gap report** — all 13 pipeline steps completed for `policy_retencion.pdf`:
 
 ![Pipeline rail with all 13 steps completed and the gap report summary for policy_retencion.pdf](docs/images/report-pipeline.jpg)
