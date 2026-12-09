@@ -1,10 +1,12 @@
 import logging
 import os
 import re
+import sys
 
 from langchain_community.document_loaders import PDFPlumberLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_openai import OpenAIEmbeddings
+from openai import AuthenticationError
 from regwatch.platform.config import EMBEDDING_DIMENSIONS, MODEL_EMBEDDINGS
 from langchain_community.vectorstores import PGVector
 from sqlalchemy import create_engine, text
@@ -154,8 +156,12 @@ def ingest_regulation(pdf_path: str, regulation_name: str,
 def main():
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     regulations = REGULATIONS
-    for args in regulations:
-        ingest_regulation(*args)
+    try:
+        for args in regulations:
+            ingest_regulation(*args)
+    except AuthenticationError:
+        logger.error("OpenAI rejected OPENAI_API_KEY; check it in .env and retry.")
+        sys.exit(1)
 
 
 REGULATIONS = [

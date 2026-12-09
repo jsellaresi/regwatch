@@ -61,3 +61,19 @@ def test_store_is_not_built_with_pre_delete_collection(calls):
 
 def test_delete_is_skipped_when_nothing_was_inserted():
     assert ing._delete_stale_chunks("postgresql://unused", "32016R0679", []) == 0
+
+
+def test_main_exits_with_clear_message_on_invalid_openai_key(monkeypatch, caplog):
+    import httpx
+    from openai import AuthenticationError
+
+    response = httpx.Response(401, request=httpx.Request("POST", "https://api.openai.com/v1/embeddings"))
+
+    def boom(*args):
+        raise AuthenticationError("bad key", response=response, body=None)
+
+    monkeypatch.setattr(ing, "ingest_regulation", boom)
+    with pytest.raises(SystemExit) as exc:
+        ing.main()
+    assert exc.value.code == 1
+    assert "OPENAI_API_KEY" in caplog.text
